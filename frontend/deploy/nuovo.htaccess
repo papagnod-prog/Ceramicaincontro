@@ -1,0 +1,17 @@
+# ===== Collaudo: .htaccess della cartella /nuovo =====
+# Pagine aziendali di prova su ceramicaincontro.it/nuovo/ (noindex).
+# Non tocca WordPress sulla radice né il negozio in /store.
+DirectoryIndex index.html
+ErrorDocument 404 /store/app.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /nuovo/
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>

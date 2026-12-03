@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import {
-  PAGE_META, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, SITE_NAME,
+  PAGE_META, SITE_PAGE_META, SITE_NOINDEX, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, SITE_NAME,
   canonicalUrl, fullTitle, isNoindexPath,
 } from "@/lib/seo.mjs";
+import { IN_STORE } from "@/lib/nav";
 
 const upsert = (selector, create, attrs) => {
   let el = document.head.querySelector(selector);
@@ -35,10 +36,11 @@ const meta = (key, content, attr = "name") =>
  */
 export function usePageTitle(pageTitle, seo = {}) {
   const { pathname } = useLocation();
-  const fixed = PAGE_META[pathname.replace(/\/+$/, "") || "/"] || {};
+  const area = IN_STORE ? "store" : "site";
+  const fixed = (IN_STORE ? PAGE_META : SITE_PAGE_META)[pathname.replace(/\/+$/, "") || "/"] || {};
   const description = seo.description || fixed.description || DEFAULT_DESCRIPTION;
   const image = seo.image || DEFAULT_IMAGE;
-  const noindex = seo.noindex || isNoindexPath(pathname);
+  const noindex = seo.noindex || (IN_STORE && isNoindexPath(pathname)) || (!IN_STORE && SITE_NOINDEX);
   const jsonLd = seo.jsonLd ? JSON.stringify(seo.jsonLd) : "";
   const ogType = seo.ogType || "website";
 
@@ -46,7 +48,7 @@ export function usePageTitle(pageTitle, seo = {}) {
     const previous = document.title;
     const title = fullTitle(pageTitle);
     document.title = title;
-    const url = canonicalUrl(pathname);
+    const url = canonicalUrl(pathname, area);
 
     meta("description", description);
     meta("robots", noindex ? "noindex, nofollow" : "index, follow");
@@ -80,5 +82,5 @@ export function usePageTitle(pageTitle, seo = {}) {
     return () => {
       document.title = previous;
     };
-  }, [pageTitle, pathname, description, image, noindex, jsonLd, ogType]);
+  }, [pageTitle, pathname, area, description, image, noindex, jsonLd, ogType]);
 }

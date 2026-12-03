@@ -4,6 +4,10 @@
 
 export const SITE_ORIGIN = "https://ceramicaincontro.it";
 export const SITE_BASE = "/store";
+// Cartella delle pagine aziendali: "" in produzione (radice del dominio),
+// "/nuovo" durante il collaudo. Si imposta con REACT_APP_SITE_BASE in fase di build.
+export const SITE_PREFIX = (process.env.REACT_APP_SITE_BASE || "").replace(/\/+$/, "");
+export const SITE_NOINDEX = SITE_PREFIX !== "";
 export const SITE_URL = SITE_ORIGIN + SITE_BASE;
 export const SITE_NAME = "Ceramica Incontro";
 export const BRAND = "Ceramica Incontro";
@@ -14,7 +18,6 @@ export const DEFAULT_IMAGE = SITE_URL + "/img/hero.jpg";
 
 /** Pagine pubbliche fisse: titolo (null = solo nome del sito) e descrizione. */
 export const PAGE_META = {
-  "/": { title: null, description: DEFAULT_DESCRIPTION },
   "/prodotti": {
     title: "Prodotti",
     description: "Catalogo Ceramica Incontro: battiscopa in ceramica 8x33 e linea SMUSSO con taglio a 30°. Prezzi a confezione e spedizione in tutta Italia.",
@@ -40,6 +43,34 @@ export const PAGE_META = {
   "/assistente-ia": { title: "Assistente IA «Glaze»", description: "Come funziona Glaze, l'assistente automatico del negozio online Ceramica Incontro, e come tratta i dati." },
 };
 
+/** Pagine aziendali, alla radice del dominio (non sotto /store). */
+export const SITE_PAGE_META = {
+  "/": {
+    title: "L'innovazione del battiscopa",
+    description: "Ceramica Incontro dal 1976 produce battiscopa e rivestimenti in ceramica a Corato: linea SMUSSO con taglio a 30°, battiscopa 8x33 e Moon Spots.",
+  },
+  "/smusso": {
+    title: "SMUSSO 30°",
+    description: "SMUSSO: il battiscopa alto solo 7 cm con moderno taglio a 30°, in gres con stampa digitale ad altissima definizione. Catalogo e negozio online.",
+  },
+  "/battiscopa": {
+    title: "Battiscopa 8x33",
+    description: "Battiscopa in ceramica 8x33 Ceramica Incontro: nuove tipologie per dimensione e decorazione, stampa digitale ad alta definizione. Catalogo e negozio online.",
+  },
+  "/moon-spots": {
+    title: "Moon Spots",
+    description: "Moon Spots: ceramica ispirata alle macchie lunari, formato 7x28 in sei colori e due superfici. Richiedi un preventivo.",
+  },
+  "/chi-siamo": {
+    title: "Chi siamo",
+    description: "Dal 1976 Ceramica Incontro produce battiscopa in ceramica a Corato; dal 1995 il deposito di Salvaterra, nel distretto di Sassuolo. Il marchio FITTILE.",
+  },
+  "/contatti": {
+    title: "Contatti",
+    description: "Contatta Ceramica Incontro: sede a Corato (BA), S.P. 231 Km 34,200, e deposito a Salvaterra (RE). Telefono, email e indirizzi.",
+  },
+};
+
 /** Pagine private o di servizio: non devono finire su Google. */
 const NOINDEX_PREFIXES = ["/checkout", "/account", "/admin", "/login", "/register", "/payment", "/ordine", "/recedi"];
 export const isNoindexPath = (path) =>
@@ -48,8 +79,9 @@ export const isNoindexPath = (path) =>
 export const fullTitle = (title) => (title ? `${title} | ${SITE_NAME}` : SITE_NAME);
 
 /** Indirizzo "ufficiale" della pagina, senza parametri e senza "/" finale. */
-export const canonicalUrl = (path) => {
+export const canonicalUrl = (path, area = "store") => {
   const clean = (path || "/").split(/[?#]/)[0].replace(/\/+$/, "");
+  if (area === "site") return SITE_ORIGIN + SITE_PREFIX + (clean || (SITE_PREFIX ? "/" : "/"));
   return SITE_URL + (clean || "/");
 };
 

@@ -4,7 +4,7 @@ import { COMPANY, TERMS_VERSION } from "@/lib/company";
 
 // Segnaposto visibile per dati ancora da confermare con il titolare/consulente.
 const Todo = ({ children }) => (
-  <mark className="bg-yellow-200 text-[#1C1917] px-1" data-testid="legal-todo">[DA CONFERMARE: {children}]</mark>
+  <mark className="bg-yellow-200 text-[#101213] px-1" data-testid="legal-todo">[DA CONFERMARE: {children}]</mark>
 );
 
 const Shell = ({ title, children }) => {
@@ -12,8 +12,8 @@ const Shell = ({ title, children }) => {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12" data-testid="legal-page">
       <h1 className="font-serif-display text-4xl font-light mb-2">{title}</h1>
-      <p className="text-xs text-[#78716C] mb-8">Versione {TERMS_VERSION} — Testo in revisione: non ancora definitivo.</p>
-      <div className="space-y-4 text-sm leading-relaxed text-[#292524] [&_h2]:font-serif-display [&_h2]:text-2xl [&_h2]:mt-8 [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_a]:text-[#A64B32] [&_a]:underline">
+      <p className="text-xs text-[#777777] mb-8">Versione {TERMS_VERSION} — Testo in revisione: non ancora definitivo.</p>
+      <div className="space-y-4 text-sm leading-relaxed text-[#101213] [&_h2]:font-serif-display [&_h2]:text-2xl [&_h2]:mt-8 [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_a]:text-[#23266F] [&_a]:underline">
         {children}
       </div>
     </div>
@@ -67,9 +67,9 @@ export const Cookie = () => (
     <h2>Strumenti usati dal negozio</h2>
     <p>Il negozio usa soltanto memorizzazione <strong>tecnica e necessaria</strong> nel browser (localStorage / cookie di sessione). Non richiede consenso (art. 122 Codice Privacy; Linee guida del Garante 2021).</p>
     <div className="overflow-x-auto">
-      <table className="w-full text-left border border-[#E2DDD5] text-xs">
+      <table className="w-full text-left border border-[#E4E4E4] text-xs">
         <caption className="sr-only">Elenco della memorizzazione tecnica usata dal negozio</caption>
-        <thead className="bg-[#F1EEE8]"><tr><th scope="col" className="p-2">Nome</th><th scope="col" className="p-2">Finalità</th><th scope="col" className="p-2">Durata</th></tr></thead>
+        <thead className="bg-[#F4F4F4]"><tr><th scope="col" className="p-2">Nome</th><th scope="col" className="p-2">Finalità</th><th scope="col" className="p-2">Durata</th></tr></thead>
         <tbody>
           <tr className="border-t"><td className="p-2">Carrello</td><td className="p-2">Conservare gli articoli scelti</td><td className="p-2">Fino a svuotamento</td></tr>
           <tr className="border-t"><td className="p-2">Richiesta campioni</td><td className="p-2">Conservare i campioni selezionati</td><td className="p-2">Fino a invio</td></tr>
@@ -122,7 +122,7 @@ export const Withdrawal = () => (
     <h2>Come esercitarlo</h2>
     <p><strong>Online, in pochi passaggi:</strong> usa la funzione <Link to="/recedi" data-testid="legal-withdraw-link" className="font-medium">Recedere dal contratto qui</Link>, inserisci numero d'ordine ed email, scegli i prodotti e premi «Conferma il recesso». Ricevi subito via email una ricevuta con il contenuto della richiesta, la data e l'ora.</p>
     <p>In alternativa invia una comunicazione esplicita a <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> o alla PEC {COMPANY.pec}, indicando numero d'ordine, nome e prodotti. Puoi usare il modulo seguente (facoltativo).</p>
-    <blockquote className="border-l-4 border-[#C05A3E] bg-white p-4 text-xs">
+    <blockquote className="border-l-4 border-[#2E3192] bg-white p-4 text-xs">
       «Io sottoscritto/a ___ comunico di recedere dal contratto di vendita dei seguenti beni: ___ ordinati il ___ / ricevuti il ___ — numero d'ordine ___ — indirizzo ___ — data e firma (solo se su carta).»
     </blockquote>
     <h2>Restituzione dei beni e rimborso</h2>

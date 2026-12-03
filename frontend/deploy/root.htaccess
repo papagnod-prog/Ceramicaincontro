@@ -1,0 +1,39 @@
+# ===== Ceramica Incontro: .htaccess della RADICE del dominio =====
+# Sostituisce il blocco "# BEGIN WordPress ... # END WordPress" del vecchio
+# .htaccess. WordPress resta installato (area /wp-admin e invio email del
+# negozio) ma non serve più le pagine pubbliche.
+DirectoryIndex index.html index.php
+ErrorDocument 404 /store/app.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# 1) Vecchi indirizzi WordPress → nuove pagine React (301, per non perdere Google).
+#    Da verificare con Google Search Console (Pagine → indicizzate) e completare.
+RewriteRule ^en/?$ / [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?home/?$ / [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?portfolio/(smusso|smusso-2)/?$ /smusso [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?portfolio/(battiscopa|battiscopa-2|battiscopa-8x33|battiscopa-8x45|skirting-board|skirting-board-8x33|skirting-board-8x45)/?$ /battiscopa [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?portfolio/(moon-spots|muretto)/?$ /moon-spots [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?(about-us|chi-siamo)/?$ /chi-siamo [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?(contact-us|contatti)/?$ /contatti [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?(delivery|spedizioni)/?$ /store/prodotti [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?cersaie-2022/?$ / [R=301,L]
+RewriteRule ^(en/)?(index\.php/)?cookie-policy/?$ /store/cookie [R=301,L]
+
+# 2) Parti di WordPress che devono continuare a funzionare
+RewriteRule ^wp-json(/.*)?$ index.php [L]
+RewriteCond %{QUERY_STRING} (^|&)rest_route= [NC]
+RewriteRule ^$ index.php [L]
+RewriteRule ^(wp-admin|wp-content|wp-includes|wp-login\.php|wp-cron\.php|xmlrpc\.php|index\.php|store)(/|$) - [L]
+
+# 3) File e cartelle reali (robots.txt, sitemap.xml, immagini…)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# 4) Pagine aziendali già pronte: /smusso → smusso.html
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>

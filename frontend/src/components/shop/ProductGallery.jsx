@@ -14,8 +14,8 @@ export default function ProductGallery({ images, collectionInitial, alt }) {
 
   if (photos.length === 0) {
     return (
-      <div className="bg-[#F1EEE8] aspect-square overflow-hidden">
-        <div className="w-full h-full flex items-center justify-center font-serif-display text-8xl text-[#C0B9AE]">
+      <div className="bg-[#F4F4F4] aspect-square overflow-hidden">
+        <div className="w-full h-full flex items-center justify-center font-serif-display text-8xl text-[#C9CACB]">
           {collectionInitial}
         </div>
       </div>
@@ -46,7 +46,7 @@ export default function ProductGallery({ images, collectionInitial, alt }) {
     <div>
       <div data-testid="pdp-gallery">
         <div
-          className="bg-[#F1EEE8] w-full px-4 py-6 sm:px-10 sm:py-10 flex items-center justify-center cursor-zoom-in"
+          className="bg-[#F4F4F4] w-full px-4 py-6 sm:px-10 sm:py-10 flex items-center justify-center cursor-zoom-in"
           onClick={() => setLightboxOpen(true)}
         >
           <div
@@ -80,7 +80,7 @@ export default function ProductGallery({ images, collectionInitial, alt }) {
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs text-[#78716C] hover:text-[#1C1917]"
+            className="inline-flex items-center gap-1.5 text-xs text-[#777777] hover:text-[#101213]"
           >
             <ZoomIn className="w-3.5 h-3.5" /> Clic per anteprima
           </button>
@@ -95,8 +95,8 @@ export default function ProductGallery({ images, collectionInitial, alt }) {
               type="button"
               data-testid={`pdp-thumb-${i}`}
               onClick={() => setActive(i)}
-              className={`w-28 h-16 sm:w-36 sm:h-20 bg-[#F1EEE8] p-1.5 overflow-hidden border-2 flex-shrink-0 transition-colors ${
-                i === active ? "border-[#C05A3E]" : "border-transparent hover:border-[#C0B9AE]"
+              className={`w-28 h-16 sm:w-36 sm:h-20 bg-[#F4F4F4] p-1.5 overflow-hidden border-2 flex-shrink-0 transition-colors ${
+                i === active ? "border-[#2E3192]" : "border-transparent hover:border-[#C9CACB]"
               }`}
             >
               <img src={src} alt={`${alt} ${i + 1}`} className="w-full h-full object-contain" />

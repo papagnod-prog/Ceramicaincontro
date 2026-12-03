@@ -8,6 +8,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { StoreBanner } from "@/components/shop/StoreBanner";
 
 const FINISHES = ["Matt", "Lucido"];
 const SORTS = [
@@ -22,7 +23,7 @@ function FilterSelect({ id, label, testId, value, options, onChange, allLabel = 
     <div>
       <label htmlFor={id} className="eyebrow block mb-2">{label}</label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger id={id} data-testid={testId} className="bg-white border-[#E2DDD5]">
+        <SelectTrigger id={id} data-testid={testId} className="bg-white border-[#E4E4E4]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent className="bg-white">
@@ -91,13 +92,15 @@ export default function Catalog() {
   };
 
   return (
+    <>
+    <StoreBanner />
     <div data-testid="catalog-page" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="mb-10">
-        <p className="eyebrow text-[#C05A3E] mb-2">Negozio</p>
+      <div id="catalogo" className="mb-10 scroll-mt-24">
+        <p className="eyebrow text-[#2E3192] mb-2">Negozio</p>
         <h1 className="font-serif-display text-4xl lg:text-5xl font-light">
           {collection !== "all" ? collectionLabel(collection) : "Tutte le collezioni"}
         </h1>
-        {search && <p data-testid="search-summary" className="text-sm text-[#78716C] mt-2">Risultati per "{search}"</p>}
+        {search && <p data-testid="search-summary" className="text-sm text-[#777777] mt-2">Risultati per "{search}"</p>}
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8">
@@ -106,7 +109,7 @@ export default function Catalog() {
           <form onSubmit={submitSearch}>
             <label htmlFor="catalog-search" className="eyebrow block mb-2">Cerca</label>
             <div className="relative flex items-center">
-              <Search aria-hidden="true" className="w-4 h-4 absolute left-3 text-[#78716C]" />
+              <Search aria-hidden="true" className="w-4 h-4 absolute left-3 text-[#777777]" />
               <input
                 id="catalog-search"
                 aria-label="Cerca per nome o codice"
@@ -117,14 +120,14 @@ export default function Catalog() {
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
                 placeholder="Nome o codice"
-                className="pl-9 pr-9 h-10 w-full bg-white border border-[#E2DDD5] rounded-md text-base sm:text-sm focus:outline-none focus:border-[#C05A3E] [&::-webkit-search-cancel-button]:hidden"
+                className="pl-9 pr-9 h-10 w-full bg-white border border-[#E4E4E4] rounded-md text-base sm:text-sm focus:outline-none focus:border-[#2E3192] [&::-webkit-search-cancel-button]:hidden"
               />
               {term && (
                 <button
                   type="button"
                   data-testid="catalog-search-clear"
                   onClick={() => { setTerm(""); setParam("search", ""); }}
-                  className="absolute right-2 p-1 text-[#78716C] hover:text-[#1C1917]"
+                  className="absolute right-2 p-1 text-[#777777] hover:text-[#101213]"
                   aria-label="Cancella ricerca"
                 >
                   <X className="w-4 h-4" />
@@ -135,7 +138,7 @@ export default function Catalog() {
           <div>
             <label htmlFor="catalog-collezione" className="eyebrow block mb-2">Collezione</label>
             <Select value={collection} onValueChange={(v) => setParam("collection", v)}>
-              <SelectTrigger id="catalog-collezione" data-testid="filter-collection-select" className="bg-white border-[#E2DDD5]">
+              <SelectTrigger id="catalog-collezione" data-testid="filter-collection-select" className="bg-white border-[#E4E4E4]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-white">
@@ -161,7 +164,7 @@ export default function Catalog() {
           <div>
             <label htmlFor="catalog-ordina-per" className="eyebrow block mb-2">Ordina per</label>
             <Select value={sort} onValueChange={(v) => setParam("sort", v)}>
-              <SelectTrigger id="catalog-ordina-per" data-testid="filter-sort-select" className="bg-white border-[#E2DDD5]">
+              <SelectTrigger id="catalog-ordina-per" data-testid="filter-sort-select" className="bg-white border-[#E4E4E4]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-white">
@@ -176,17 +179,17 @@ export default function Catalog() {
         {/* Grid */}
         <div className="flex-1">
           {!loading && !productsQuery.isError && (
-            <p data-testid="catalog-count" className="text-sm text-[#78716C] mb-5" aria-live="polite">
+            <p data-testid="catalog-count" className="text-sm text-[#777777] mb-5" aria-live="polite">
               {products.length === 1 ? "1 prodotto" : `${products.length} prodotti`}
               {productsQuery.isFetching && " · aggiornamento…"}
             </p>
           )}
           {productsQuery.isError ? (
-            <div data-testid="catalog-error" className="text-center py-24 text-[#57534E]">
+            <div data-testid="catalog-error" className="text-center py-24 text-[#4A4D50]">
               <p className="mb-4">Non è stato possibile caricare i prodotti.</p>
               <button
                 onClick={() => productsQuery.refetch()}
-                className="bg-[#C05A3E] text-white px-6 py-3 text-sm font-semibold hover:bg-[#A64B32] transition-colors"
+                className="bg-[#2E3192] text-white px-6 py-3 text-sm font-semibold hover:bg-[#23266F] transition-colors"
               >
                 Riprova
               </button>
@@ -194,16 +197,16 @@ export default function Catalog() {
           ) : loading ? (
             <div className="grid grid-cols-1 gap-8">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-[140px] sm:h-[220px] bg-[#F1EEE8] animate-pulse" />
+                <div key={i} className="h-[140px] sm:h-[220px] bg-[#F4F4F4] animate-pulse" />
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div data-testid="catalog-empty" className="text-center py-24 text-[#78716C]">
+            <div data-testid="catalog-empty" className="text-center py-24 text-[#777777]">
               <p>Nessun prodotto trovato{search ? ` per "${search}"` : ""}.</p>
               {(search || collection !== "all" || tipo !== "all" || color !== "all" || finish !== "all") && (
                 <button
                   onClick={() => setParams(new URLSearchParams())}
-                  className="mt-4 text-[#C05A3E] font-medium ci-link-underline"
+                  className="mt-4 text-[#2E3192] font-medium ci-link-underline"
                 >
                   Mostra tutti i prodotti
                 </button>
@@ -219,5 +222,6 @@ export default function Catalog() {
         </div>
       </div>
     </div>
+    </>
   );
 }

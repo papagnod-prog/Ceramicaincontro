@@ -1,6 +1,6 @@
 import "@/App.css";
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
@@ -8,7 +8,12 @@ import { SamplesProvider } from "@/context/SamplesContext";
 import { Header } from "@/components/shop/Header";
 import { Footer } from "@/components/shop/Footer";
 import { CartDrawer } from "@/components/shop/CartDrawer";
-import Home from "@/pages/Home";
+import { IN_STORE, STORE_BASE } from "@/lib/nav";
+import { SITE_PREFIX } from "@/lib/seo.mjs";
+import SiteHome from "@/site/SiteHome";
+import { Smusso, Battiscopa, MoonSpots } from "@/site/ProductPages";
+import { ChiSiamo, Contatti } from "@/site/CompanyPages";
+import NotFound from "@/pages/NotFound";
 import Catalog from "@/pages/Catalog";
 import ProductDetail from "@/pages/ProductDetail";
 import Login from "@/pages/Login";
@@ -35,18 +40,30 @@ function Shell() {
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
 
   // Process Emergent Google OAuth callback before anything else
-  if (location.hash?.includes("session_id=")) {
+  if (IN_STORE && location.hash?.includes("session_id=")) {
     return <AuthCallback />;
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F6F2]">
+    <div className="min-h-screen flex flex-col bg-white">
       <SkipLink />
       <Header />
       <CartDrawer />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        {!IN_STORE ? (
+          <Routes>
+            <Route path="/" element={<SiteHome />} />
+            <Route path="/smusso" element={<Smusso />} />
+            <Route path="/battiscopa" element={<Battiscopa />} />
+            <Route path="/moon-spots" element={<MoonSpots />} />
+            <Route path="/chi-siamo" element={<ChiSiamo />} />
+            <Route path="/contatti" element={<Contatti />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        ) : (
         <Routes>
-          <Route path="/" element={<Home />} />
+          {/* Il negozio si apre direttamente sul catalogo */}
+          <Route path="/" element={<Navigate to="/prodotti" replace />} />
           <Route path="/prodotti" element={<Catalog />} />
           <Route path="/prodotto/:id" element={<ProductDetail />} />
           <Route path="/login" element={<Login />} />
@@ -71,7 +88,9 @@ function Shell() {
           <Route path="/assistente-ia" element={<AiAssistant />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/recedi" element={<Withdraw />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
+        )}
       </main>
       <Footer />
       <Assistant />
@@ -81,7 +100,7 @@ function Shell() {
 
 function App() {
   return (
-    <BrowserRouter basename="/store">
+    <BrowserRouter basename={IN_STORE ? STORE_BASE : SITE_PREFIX || undefined}>
       <AuthProvider>
         <CartProvider>
           <SamplesProvider>
