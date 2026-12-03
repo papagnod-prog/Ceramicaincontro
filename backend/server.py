@@ -2317,6 +2317,45 @@ async def request_quote(data: QuoteRequestInput, request: Request):
     return {"request_number": req_number, "id": req_id}
 
 
+class ContactInput(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    message: str = Field(default="", max_length=3000)
+    accept_privacy: bool = False
+    website: str = ""  # trappola antispam: i visitatori veri la lasciano vuota
+
+
+CONTACT_RL_MAX = 5  # messaggi per ora e per indirizzo IP
+
+
+@api_router.post("/contact")
+async def contact_form(data: ContactInput, request: Request):
+    """Modulo "Contattaci" della pagina Contatti del sito aziendale."""
+    _require(data.accept_privacy, "Per inviare il messaggio devi acconsentire al trattamento dei dati.")
+    if data.website.strip():  # robot: finge di aver inviato, senza mandare nulla
+        return {"ok": True}
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "") or "").split(",")[0].strip()
+    since = now_utc() - timedelta(hours=1)
+    if await db.contact_rl.count_documents({"ip": ip, "at": {"$gte": since}}) >= CONTACT_RL_MAX:
+        raise HTTPException(429, "Troppi messaggi ravvicinati. Riprova tra un'ora oppure scrivici a " + PUBLIC_CONTACT_EMAIL + ".")
+    await db.contact_rl.insert_one({"ip": ip, "at": now_utc()})
+
+    doc = {"id": str(uuid.uuid4()), "name": data.name.strip(), "email": data.email,
+           "message": data.message.strip(), "consents": _consent_record(request, ["privacy"]),
+           "created_at": now_utc().isoformat()}
+    await db.contact_requests.insert_one(doc)
+
+    if ADMIN_NOTIFY_EMAIL:
+        await _safe_send(ADMIN_NOTIFY_EMAIL, "Richiesta contatto dal sito",
+                         _admin_notify_email_html("Richiesta contatto", [
+                             ("Da", doc["name"]), ("Email", doc["email"]),
+                             ("Messaggio", doc["message"] or "-")]))
+    await _safe_send(data.email, "Abbiamo ricevuto il tuo messaggio — Ceramica Incontro",
+                     _admin_notify_email_html("Grazie per averci contattato. Ti ricontatteremo al più presto.", [
+                         ("Nome", doc["name"]), ("Messaggio", doc["message"] or "-")]))
+    return {"ok": True}
+
+
 @api_router.get("/admin/quotes")
 async def admin_quotes(admin: dict = Depends(require_admin), status: Optional[str] = None):
     q = {}
