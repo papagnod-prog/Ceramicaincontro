@@ -55,7 +55,7 @@
 
 /* Accessibilità: focus sempre visibile (WCAG 2.4.7) */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
-  outline: 2px solid #C05A3E;
+  outline: 2px solid #2E3192;
   outline-offset: 2px;
 }
-input:focus, select:focus, textarea:focus { outline: 2px solid #C05A3E !important; outline-offset: 1px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #2E3192 !important; outline-offset: 1px; }

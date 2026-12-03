@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link } from "@/lib/nav";
 import api from "@/lib/api";
 
 const MAX_SENT = 6;
@@ -120,14 +121,14 @@ export function Assistant() {
       } finally { setLd(false); }
     };
     return (
-      <form onSubmit={go} className="bg-white border border-[#E7E5E4] p-3 space-y-2" aria-label="Verifica ordine">
-        <p className="text-xs text-[#57534E]">Inserisci numero ordine ed email usata per l'acquisto.</p>
+      <form onSubmit={go} className="bg-white border border-[#E4E4E4] p-3 space-y-2" aria-label="Verifica ordine">
+        <p className="text-xs text-[#4A4D50]">Inserisci numero ordine ed email usata per l'acquisto.</p>
         <label className="block text-xs">Numero ordine
-          <input required value={n} onChange={(x) => setN(x.target.value)} className="mt-1 w-full border border-[#A8A29E] px-2 py-1.5 text-sm" /></label>
+          <input required value={n} onChange={(x) => setN(x.target.value)} className="mt-1 w-full border border-[#9A9C9F] px-2 py-1.5 text-sm" /></label>
         <label className="block text-xs">Email
-          <input required type="email" value={em} onChange={(x) => setEm(x.target.value)} className="mt-1 w-full border border-[#A8A29E] px-2 py-1.5 text-sm" /></label>
+          <input required type="email" value={em} onChange={(x) => setEm(x.target.value)} className="mt-1 w-full border border-[#9A9C9F] px-2 py-1.5 text-sm" /></label>
         {e && <p role="alert" className="text-xs text-[#B91C1C]">{e}</p>}
-        <button disabled={ld} className="bg-[#A64B32] text-white text-sm px-3 py-1.5 disabled:opacity-60">{ld ? "Verifico…" : "Verifica"}</button>
+        <button disabled={ld} className="bg-[#23266F] text-white text-sm px-3 py-1.5 disabled:opacity-60">{ld ? "Verifico…" : "Verifica"}</button>
       </form>
     );
   };
@@ -148,19 +149,19 @@ export function Assistant() {
       } finally { setLd(false); }
     };
     return (
-      <form onSubmit={go} className="bg-white border border-[#E7E5E4] p-3 space-y-2" aria-label="Richiesta di assistenza">
-        <p className="text-xs text-[#57534E]">Lascia i tuoi dati: una persona ti risponde via email. Allegheremo il riepilogo della chat{msgs.some((x) => x.image) ? " e le foto inviate" : ""}.</p>
+      <form onSubmit={go} className="bg-white border border-[#E4E4E4] p-3 space-y-2" aria-label="Richiesta di assistenza">
+        <p className="text-xs text-[#4A4D50]">Lascia i tuoi dati: una persona ti risponde via email. Allegheremo il riepilogo della chat{msgs.some((x) => x.image) ? " e le foto inviate" : ""}.</p>
         <label className="block text-xs">Nome
-          <input required value={name} onChange={(x) => setName(x.target.value)} className="mt-1 w-full border border-[#A8A29E] px-2 py-1.5 text-sm" /></label>
+          <input required value={name} onChange={(x) => setName(x.target.value)} className="mt-1 w-full border border-[#9A9C9F] px-2 py-1.5 text-sm" /></label>
         <label className="block text-xs">Email
-          <input required type="email" value={em} onChange={(x) => setEm(x.target.value)} className="mt-1 w-full border border-[#A8A29E] px-2 py-1.5 text-sm" /></label>
+          <input required type="email" value={em} onChange={(x) => setEm(x.target.value)} className="mt-1 w-full border border-[#9A9C9F] px-2 py-1.5 text-sm" /></label>
         <label className="block text-xs">Messaggio (facoltativo)
-          <textarea maxLength={1000} rows={2} value={m} onChange={(x) => setM(x.target.value)} className="mt-1 w-full border border-[#A8A29E] px-2 py-1.5 text-sm" /></label>
+          <textarea maxLength={1000} rows={2} value={m} onChange={(x) => setM(x.target.value)} className="mt-1 w-full border border-[#9A9C9F] px-2 py-1.5 text-sm" /></label>
         <label className="flex gap-2 text-xs items-start">
           <input type="checkbox" checked={ok} onChange={(x) => setOk(x.target.checked)} className="mt-0.5" />
-          <span>Ho letto l'<Link to="/privacy" className="underline text-[#A64B32]">informativa privacy</Link>.</span></label>
+          <span>Ho letto l'<Link to="/privacy" className="underline text-[#23266F]">informativa privacy</Link>.</span></label>
         {e && <p role="alert" className="text-xs text-[#B91C1C]">{e}</p>}
-        <button disabled={ld || !ok} className="bg-[#A64B32] text-white text-sm px-3 py-1.5 disabled:opacity-60">{ld ? "Invio…" : "Invia richiesta"}</button>
+        <button disabled={ld || !ok} className="bg-[#23266F] text-white text-sm px-3 py-1.5 disabled:opacity-60">{ld ? "Invio…" : "Invia richiesta"}</button>
       </form>
     );
   };
@@ -169,77 +170,77 @@ export function Assistant() {
     <>
       {!open && (
         <button ref={btnRef} onClick={() => setOpen(true)} aria-haspopup="dialog" data-testid="assistant-open"
-          className="fixed bottom-4 right-4 z-40 bg-[#A64B32] text-white px-4 py-3 text-sm font-medium shadow-lg hover:bg-[#8F3F29]">
+          className="fixed bottom-4 right-4 z-40 bg-[#23266F] text-white px-4 py-3 text-sm font-medium shadow-lg hover:bg-[#1B1E5C]">
           Glaze · assistente
         </button>
       )}
       {open && (
         <div role="dialog" aria-label="Glaze, assistente virtuale" data-testid="assistant-panel"
-          className="fixed bottom-0 right-0 sm:bottom-4 sm:right-4 z-50 w-full sm:w-[380px] h-[80vh] sm:h-[560px] max-h-[100vh] bg-[#F8F6F2] border border-[#D6D3D1] shadow-2xl flex flex-col">
-          <div className="flex items-center justify-between bg-[#1C1917] text-white px-4 py-2.5">
+          className="fixed bottom-0 right-0 sm:bottom-4 sm:right-4 z-50 w-full sm:w-[380px] h-[80vh] sm:h-[560px] max-h-[100vh] bg-[#FFFFFF] border border-[#C9CACB] shadow-2xl flex flex-col">
+          <div className="flex items-center justify-between bg-[#101213] text-white px-4 py-2.5">
             <span className="font-medium text-sm">Glaze · assistente</span>
             <button onClick={close} aria-label="Chiudi assistente" className="px-2 text-lg leading-none">×</button>
           </div>
-          <p className="text-[11px] bg-[#E7E5E4] text-[#292524] px-4 py-1.5">
+          <p className="text-[11px] bg-[#E4E4E4] text-[#101213] px-4 py-1.5">
             Sei in chat con un'IA, non con una persona. La conversazione e le eventuali foto vengono salvate per 6 mesi per migliorare il servizio. Non scrivere dati di carte o IBAN. <Link to="/assistente-ia" className="underline">Come funziona e privacy</Link>
           </p>
           <div className="flex-1 overflow-y-auto p-3 space-y-2" role="log" aria-live="polite" aria-relevant="additions">
             {msgs.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex flex-col items-end gap-1" : "flex"}>
-                {m.image && <img src={m.image} alt="Foto inviata" data-testid="assistant-msg-photo" className="max-w-[60%] max-h-40 object-cover border border-[#D6D3D1]" />}
-                <p className={`text-sm px-3 py-2 max-w-[85%] whitespace-pre-wrap ${m.role === "user" ? "bg-[#A64B32] text-white" : "bg-white border border-[#E7E5E4] text-[#1C1917]"}`}>{m.content}</p>
+                {m.image && <img src={m.image} alt="Foto inviata" data-testid="assistant-msg-photo" className="max-w-[60%] max-h-40 object-cover border border-[#C9CACB]" />}
+                <p className={`text-sm px-3 py-2 max-w-[85%] whitespace-pre-wrap ${m.role === "user" ? "bg-[#23266F] text-white" : "bg-white border border-[#E4E4E4] text-[#101213]"}`}>{m.content}</p>
               </div>
             ))}
             {msgs.length === 1 && (
               <div className="flex flex-wrap gap-2">
                 {QUICK.map((q) => (
-                  <button key={q} onClick={() => send(q)} className="text-xs border border-[#A64B32] text-[#8F3F29] px-2 py-1 hover:bg-white">{q}</button>
+                  <button key={q} onClick={() => send(q)} className="text-xs border border-[#23266F] text-[#1B1E5C] px-2 py-1 hover:bg-white">{q}</button>
                 ))}
               </div>
             )}
             {card && (
-              <dl className="bg-white border border-[#E7E5E4] p-3 text-xs grid grid-cols-2 gap-x-2 gap-y-1" aria-label="Riepilogo ordine">
-                <dt className="text-[#57534E]">Ordine</dt><dd>{card.numero}</dd>
-                <dt className="text-[#57534E]">Stato</dt><dd>{card.stato}</dd>
-                <dt className="text-[#57534E]">Pagamento</dt><dd>{card.pagamento}</dd>
-                {card.tracking && <><dt className="text-[#57534E]">Tracking</dt><dd>{card.tracking}</dd></>}
+              <dl className="bg-white border border-[#E4E4E4] p-3 text-xs grid grid-cols-2 gap-x-2 gap-y-1" aria-label="Riepilogo ordine">
+                <dt className="text-[#4A4D50]">Ordine</dt><dd>{card.numero}</dd>
+                <dt className="text-[#4A4D50]">Stato</dt><dd>{card.stato}</dd>
+                <dt className="text-[#4A4D50]">Pagamento</dt><dd>{card.pagamento}</dd>
+                {card.tracking && <><dt className="text-[#4A4D50]">Tracking</dt><dd>{card.tracking}</dd></>}
               </dl>
             )}
-            {busy && <p className="text-xs text-[#57534E]">Glaze sta scrivendo…</p>}
+            {busy && <p className="text-xs text-[#4A4D50]">Glaze sta scrivendo…</p>}
             {panel === "order" && <OrderForm />}
             {panel === "support" && <SupportForm />}
             {!panel && !sent && (
               <div className="flex gap-3 text-xs">
-                <button onClick={() => setPanel("order")} className="underline text-[#8F3F29]">Stato ordine</button>
-                <button onClick={() => setPanel("support")} className="underline text-[#8F3F29]">Parla con una persona</button>
+                <button onClick={() => setPanel("order")} className="underline text-[#1B1E5C]">Stato ordine</button>
+                <button onClick={() => setPanel("support")} className="underline text-[#1B1E5C]">Parla con una persona</button>
               </div>
             )}
             <div ref={endRef} />
           </div>
           {(photo || photoErr) && (
-            <div className="border-t border-[#D6D3D1] bg-white px-2 pt-2 text-xs" data-testid="assistant-photo-preview">
+            <div className="border-t border-[#C9CACB] bg-white px-2 pt-2 text-xs" data-testid="assistant-photo-preview">
               {photo && (
                 <div className="flex items-center gap-2">
-                  <img src={photo} alt="Foto da inviare" className="w-14 h-14 object-cover border border-[#D6D3D1]" />
-                  <span className="flex-1 text-[#57534E]">Foto pronta. Aggiungi una domanda o premi Invia. Confronto indicativo: per il colore esatto chiedi i campioni. Max 1 foto all'ora.</span>
-                  <button type="button" onClick={() => setPhoto(null)} aria-label="Rimuovi foto" data-testid="assistant-photo-remove" className="px-2 text-lg leading-none text-[#57534E]">×</button>
+                  <img src={photo} alt="Foto da inviare" className="w-14 h-14 object-cover border border-[#C9CACB]" />
+                  <span className="flex-1 text-[#4A4D50]">Foto pronta. Aggiungi una domanda o premi Invia. Confronto indicativo: per il colore esatto chiedi i campioni. Max 1 foto all'ora.</span>
+                  <button type="button" onClick={() => setPhoto(null)} aria-label="Rimuovi foto" data-testid="assistant-photo-remove" className="px-2 text-lg leading-none text-[#4A4D50]">×</button>
                 </div>
               )}
               {photoErr && <p role="alert" className="text-[#B91C1C]">{photoErr}</p>}
             </div>
           )}
-          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t border-[#D6D3D1] p-2 flex gap-2 bg-white">
+          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t border-[#C9CACB] p-2 flex gap-2 bg-white">
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} className="hidden" data-testid="assistant-photo-input" tabIndex={-1} aria-hidden="true" />
             <button type="button" onClick={() => fileRef.current?.click()} disabled={busy || limitReached}
               aria-label="Allega una foto (per esempio del pavimento) per abbinare un battiscopa" title="Allega una foto"
-              data-testid="assistant-photo-btn" className="border border-[#A8A29E] px-2 text-[#57534E] disabled:opacity-60">
+              data-testid="assistant-photo-btn" className="border border-[#9A9C9F] px-2 text-[#4A4D50] disabled:opacity-60">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
             </button>
             <label className="sr-only" htmlFor="glaze-input">Scrivi un messaggio</label>
             <input id="glaze-input" ref={inputRef} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)}
               disabled={limitReached} placeholder={limitReached ? "Limite raggiunto: chiedi a una persona" : photo ? "Domanda sulla foto (facoltativa)…" : "Scrivi qui…"}
-              className="flex-1 min-w-0 border border-[#A8A29E] px-2 py-1.5 text-sm" />
-            <button disabled={busy || limitReached || (!input.trim() && !photo)} className="bg-[#A64B32] text-white text-sm px-3 disabled:opacity-60">Invia</button>
+              className="flex-1 min-w-0 border border-[#9A9C9F] px-2 py-1.5 text-sm" />
+            <button disabled={busy || limitReached || (!input.trim() && !photo)} className="bg-[#23266F] text-white text-sm px-3 disabled:opacity-60">Invia</button>
           </form>
         </div>
       )}

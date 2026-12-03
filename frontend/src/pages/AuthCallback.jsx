@@ -34,7 +34,7 @@ export default function AuthCallback() {
   }, [location, navigate, setUser]);
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center text-[#78716C]">
+    <div className="min-h-[60vh] flex items-center justify-center text-[#777777]">
       Accesso in corso…
     </div>
   );

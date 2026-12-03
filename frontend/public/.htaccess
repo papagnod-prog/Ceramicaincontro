@@ -3,6 +3,9 @@
 RewriteEngine On
 RewriteBase /store/
 
+# /store (senza altro) apre direttamente il catalogo
+RewriteRule ^$ /store/prodotti [R=301,L]
+
 # Pagine già pronte per Google (prodotti, FAQ, pagine pubbliche):
 # /store/faq → faq.html, /store/prodotto/<id> → prodotto/<id>.html
 RewriteCond %{PATH_INFO} ^/?$

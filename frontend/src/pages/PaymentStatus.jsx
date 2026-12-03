@@ -48,45 +48,45 @@ export function PaymentSuccess() {
     <div data-testid="payment-success-page" className="max-w-lg mx-auto px-4 py-24 text-center">
       {status === "checking" && (
         <>
-          <Loader2 className="w-12 h-12 text-[#C05A3E] animate-spin mx-auto mb-6" />
+          <Loader2 className="w-12 h-12 text-[#2E3192] animate-spin mx-auto mb-6" />
           <h1 className="font-serif-display text-3xl">Verifica del pagamento…</h1>
-          <p className="text-[#78716C] mt-2">Attendere un istante.</p>
+          <p className="text-[#777777] mt-2">Attendere un istante.</p>
         </>
       )}
       {status === "paid" && (
         <>
-          <CheckCircle2 className="w-16 h-16 text-[#6B7A6E] mx-auto mb-6" strokeWidth={1.5} />
+          <CheckCircle2 className="w-16 h-16 text-[#777777] mx-auto mb-6" strokeWidth={1.5} />
           <h1 className="font-serif-display text-4xl font-light">
             {isSample ? "Grazie per la tua richiesta!" : "Grazie per il tuo ordine!"}
           </h1>
           {orderNumber && (
-            <p className="text-[#57534E] mt-3">
+            <p className="text-[#4A4D50] mt-3">
               {isSample ? "Numero richiesta" : "Numero ordine"}: <span className="font-semibold">{orderNumber}</span>
             </p>
           )}
-          <p className="text-[#78716C] mt-2">
+          <p className="text-[#777777] mt-2">
             {isSample
               ? "Riceverai una email di conferma e ti contatteremo appena i campioni saranno spediti."
               : "Riceverai una conferma via email con i dettagli della spedizione."}
           </p>
           <div className="flex gap-4 justify-center mt-8">
-            <Link to="/account" className="bg-[#1C1917] text-white px-6 py-3 text-sm font-medium hover:bg-[#C05A3E] transition-colors">I miei ordini</Link>
-            <Link to="/prodotti" className="border border-[#E2DDD5] px-6 py-3 text-sm font-medium hover:bg-white transition-colors">Continua lo shopping</Link>
+            <Link to="/account" className="bg-[#101213] text-white px-6 py-3 text-sm font-medium hover:bg-[#2E3192] transition-colors">I miei ordini</Link>
+            <Link to="/prodotti" className="border border-[#E4E4E4] px-6 py-3 text-sm font-medium hover:bg-white transition-colors">Continua lo shopping</Link>
           </div>
         </>
       )}
       {(status === "error" || status === "timeout") && (
         <>
-          <XCircle className="w-16 h-16 text-[#C05A3E] mx-auto mb-6" strokeWidth={1.5} />
+          <XCircle className="w-16 h-16 text-[#2E3192] mx-auto mb-6" strokeWidth={1.5} />
           <h1 className="font-serif-display text-3xl">
             {status === "timeout" ? "Pagamento in elaborazione" : "Qualcosa è andato storto"}
           </h1>
-          <p className="text-[#78716C] mt-2">
+          <p className="text-[#777777] mt-2">
             {status === "timeout"
               ? "Il pagamento potrebbe richiedere qualche minuto. Controlla i tuoi ordini a breve."
               : "Non è stato possibile confermare il pagamento."}
           </p>
-          <Link to="/prodotti" className="inline-block mt-8 bg-[#1C1917] text-white px-6 py-3 text-sm font-medium hover:bg-[#C05A3E] transition-colors">Torna al negozio</Link>
+          <Link to="/prodotti" className="inline-block mt-8 bg-[#101213] text-white px-6 py-3 text-sm font-medium hover:bg-[#2E3192] transition-colors">Torna al negozio</Link>
         </>
       )}
     </div>
@@ -97,10 +97,10 @@ export function PaymentCancel() {
   usePageTitle("Pagamento annullato");
   return (
     <div data-testid="payment-cancel-page" className="max-w-lg mx-auto px-4 py-24 text-center">
-      <XCircle className="w-16 h-16 text-[#8C8275] mx-auto mb-6" strokeWidth={1.5} />
+      <XCircle className="w-16 h-16 text-[#777777] mx-auto mb-6" strokeWidth={1.5} />
       <h1 className="font-serif-display text-4xl font-light">Pagamento annullato</h1>
-      <p className="text-[#78716C] mt-3">Nessun addebito effettuato. Il tuo carrello è ancora disponibile.</p>
-      <Link to="/checkout" className="inline-block mt-8 bg-[#C05A3E] text-white px-6 py-3 text-sm font-medium hover:bg-[#A64B32] transition-colors">Riprova il checkout</Link>
+      <p className="text-[#777777] mt-3">Nessun addebito effettuato. Il tuo carrello è ancora disponibile.</p>
+      <Link to="/checkout" className="inline-block mt-8 bg-[#2E3192] text-white px-6 py-3 text-sm font-medium hover:bg-[#23266F] transition-colors">Riprova il checkout</Link>
     </div>
   );
 }

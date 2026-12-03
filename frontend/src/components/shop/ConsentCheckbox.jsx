@@ -8,9 +8,9 @@ export const ConsentCheckbox = ({ checked, onChange, children, testid }) => {
       <input
         id={id} type="checkbox" required checked={checked} data-testid={testid}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 w-4 h-4 accent-[#C05A3E] shrink-0"
+        className="mt-1 w-4 h-4 accent-[#2E3192] shrink-0"
       />
-      <label htmlFor={id} className="text-xs leading-relaxed text-[#57534E]">{children}</label>
+      <label htmlFor={id} className="text-xs leading-relaxed text-[#4A4D50]">{children}</label>
     </div>
   );
 };

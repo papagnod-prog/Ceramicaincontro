@@ -112,13 +112,13 @@ function InvoiceBox({ order, onChange }) {
   };
 
   return (
-    <div className="no-print mt-6 border border-[#E2DDD5] bg-white p-6" data-testid="invoice-box">
-      <h2 className="text-xs uppercase tracking-wide text-[#78716C] mb-3 font-medium">Fattura o ricevuta (PDF)</h2>
+    <div className="no-print mt-6 border border-[#E4E4E4] bg-white p-6" data-testid="invoice-box">
+      <h2 className="text-xs uppercase tracking-wide text-[#777777] mb-3 font-medium">Fattura o ricevuta (PDF)</h2>
       <div className="flex flex-wrap items-center gap-5 mb-4 text-sm" role="radiogroup" aria-label="Tipo di documento">
         {Object.entries(KIND_LABEL).map(([k, l]) => (
           <label key={k} className="inline-flex items-center gap-2 cursor-pointer">
             <input type="radio" name="invoice-kind" value={k} checked={kind === k} onChange={() => changeKind(k)}
-              className="accent-[#C05A3E]" data-testid={`invoice-kind-${k}`} />
+              className="accent-[#2E3192]" data-testid={`invoice-kind-${k}`} />
             {l}
           </label>
         ))}
@@ -129,33 +129,33 @@ function InvoiceBox({ order, onChange }) {
 
       {inv ? (
         <div className="flex flex-wrap items-center gap-3" data-testid="invoice-current">
-          <FileText className="w-5 h-5 text-[#C05A3E] shrink-0" />
+          <FileText className="w-5 h-5 text-[#2E3192] shrink-0" />
           <div className="text-sm mr-auto">
-            <div className="font-medium text-[#1C1917]">{KIND_LABEL[inv.kind]}: {inv.filename}</div>
-            <div className="text-xs text-[#78716C]">
+            <div className="font-medium text-[#101213]">{KIND_LABEL[inv.kind]}: {inv.filename}</div>
+            <div className="text-xs text-[#777777]">
               {(inv.size / 1024).toFixed(0)} KB · caricato il {new Date(inv.uploaded_at).toLocaleString("it-IT")}
             </div>
           </div>
           <button type="button" onClick={openPdf} data-testid="invoice-open"
-            className="text-sm px-3 py-2 border border-[#E2DDD5] hover:bg-[#F1EEE8]">Apri</button>
+            className="text-sm px-3 py-2 border border-[#E4E4E4] hover:bg-[#F4F4F4]">Apri</button>
           <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} data-testid="invoice-replace"
-            className="text-sm px-3 py-2 border border-[#E2DDD5] hover:bg-[#F1EEE8] disabled:opacity-50">Sostituisci</button>
+            className="text-sm px-3 py-2 border border-[#E4E4E4] hover:bg-[#F4F4F4] disabled:opacity-50">Sostituisci</button>
           <button type="button" disabled={busy} onClick={removePdf} data-testid="invoice-remove"
-            className="text-sm px-3 py-2 border border-[#E2DDD5] text-[#A64B32] hover:bg-[#FBEAE5] disabled:opacity-50">Togli</button>
+            className="text-sm px-3 py-2 border border-[#E4E4E4] text-[#23266F] hover:bg-[#E9EAF7] disabled:opacity-50">Togli</button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} data-testid="invoice-upload"
-            className="inline-flex items-center gap-2 bg-[#1C1917] text-white text-sm px-4 py-2 hover:bg-[#3D3835] disabled:opacity-50">
+            className="inline-flex items-center gap-2 bg-[#101213] text-white text-sm px-4 py-2 hover:bg-[#2A2D30] disabled:opacity-50">
             <Upload className="w-4 h-4" /> {busy ? "Caricamento…" : "Allega PDF"}
           </button>
-          <span className="text-xs text-[#78716C]">Solo PDF, massimo 4 MB. Il cliente lo riceve per email quando l'ordine passa a «Fatturato».</span>
+          <span className="text-xs text-[#777777]">Solo PDF, massimo 4 MB. Il cliente lo riceve per email quando l'ordine passa a «Fatturato».</span>
         </div>
       )}
 
       {sent && (
         <div data-testid="invoice-email-result"
-          className={`mt-4 p-3 text-sm flex flex-wrap items-center gap-3 ${sent.ok ? "bg-[#E6EEE9] text-[#2F5E46]" : "bg-[#FBEAE5] text-[#A64B32]"}`}>
+          className={`mt-4 p-3 text-sm flex flex-wrap items-center gap-3 ${sent.ok ? "bg-[#E6EEE9] text-[#2F5E46]" : "bg-[#E9EAF7] text-[#23266F]"}`}>
           <span className="mr-auto">
             {sent.ok
               ? `Email con il PDF inviata a ${sent.to} il ${new Date(sent.at).toLocaleString("it-IT")}.`
@@ -210,8 +210,8 @@ export default function AdminOrderDetail() {
   };
 
   if (loading || !user || user.role !== "admin") return null;
-  if (order === null) return <div className="max-w-4xl mx-auto px-4 py-16 text-[#78716C]">Caricamento…</div>;
-  if (order === false) return <div className="max-w-4xl mx-auto px-4 py-16 text-[#78716C]">Ordine non trovato.</div>;
+  if (order === null) return <div className="max-w-4xl mx-auto px-4 py-16 text-[#777777]">Caricamento…</div>;
+  if (order === false) return <div className="max-w-4xl mx-auto px-4 py-16 text-[#777777]">Ordine non trovato.</div>;
 
   const addr = order.shipping_address || {};
   const billing = order.billing || {};
@@ -220,85 +220,85 @@ export default function AdminOrderDetail() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10" data-testid="admin-order-detail-page">
       <div className="no-print flex items-center justify-between mb-6">
-        <Link to="/admin" className="inline-flex items-center gap-2 text-sm text-[#78716C] hover:text-[#1C1917]">
+        <Link to="/admin" className="inline-flex items-center gap-2 text-sm text-[#777777] hover:text-[#101213]">
           <ArrowLeft className="w-4 h-4" /> Torna agli ordini
         </Link>
         <button
           onClick={() => window.print()}
           data-testid="admin-print-order-btn"
-          className="inline-flex items-center gap-2 bg-[#1C1917] text-white text-sm px-4 py-2 hover:bg-[#3D3835]"
+          className="inline-flex items-center gap-2 bg-[#101213] text-white text-sm px-4 py-2 hover:bg-[#2A2D30]"
         >
           <Printer className="w-4 h-4" /> Stampa ordine
         </button>
       </div>
 
-      <div className="print-area border border-[#E2DDD5] bg-white p-8">
-        <div className="flex justify-between items-start mb-6 border-b border-[#E2DDD5] pb-4">
+      <div className="print-area border border-[#E4E4E4] bg-white p-8">
+        <div className="flex justify-between items-start mb-6 border-b border-[#E4E4E4] pb-4">
           <div>
-            <h1 className="text-2xl font-serif text-[#1C1917]">Ordine {order.order_number}</h1>
-            <p className="text-sm text-[#78716C]">{new Date(order.created_at).toLocaleString("it-IT")}</p>
+            <h1 className="text-2xl font-serif text-[#101213]">Ordine {order.order_number}</h1>
+            <p className="text-sm text-[#777777]">{new Date(order.created_at).toLocaleString("it-IT")}</p>
           </div>
           <div className="text-right">
             <div className="text-sm font-medium">{STATUS_LABEL[order.status] || order.status}</div>
-            <div className="text-xs text-[#78716C]">{paymentLabel(order)}</div>
+            <div className="text-xs text-[#777777]">{paymentLabel(order)}</div>
           </div>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-6 mb-6">
           <div>
-            <h2 className="text-xs uppercase tracking-wide text-[#78716C] mb-2">Cliente</h2>
-            <p className="text-sm text-[#1C1917] font-medium">{customer.name}</p>
-            <p className="text-sm text-[#57534E]">{customer.email}</p>
-            <p className="text-sm text-[#57534E]">{customer.phone}</p>
+            <h2 className="text-xs uppercase tracking-wide text-[#777777] mb-2">Cliente</h2>
+            <p className="text-sm text-[#101213] font-medium">{customer.name}</p>
+            <p className="text-sm text-[#4A4D50]">{customer.email}</p>
+            <p className="text-sm text-[#4A4D50]">{customer.phone}</p>
           </div>
           <div>
-            <h2 className="text-xs uppercase tracking-wide text-[#78716C] mb-2">Spedizione a</h2>
-            <p className="text-sm text-[#57534E]">{addr.line1}</p>
-            <p className="text-sm text-[#57534E]">{addr.postal_code} {addr.city} {addr.province} — {addr.region}</p>
+            <h2 className="text-xs uppercase tracking-wide text-[#777777] mb-2">Spedizione a</h2>
+            <p className="text-sm text-[#4A4D50]">{addr.line1}</p>
+            <p className="text-sm text-[#4A4D50]">{addr.postal_code} {addr.city} {addr.province} — {addr.region}</p>
           </div>
           <div>
-            <h2 className="text-xs uppercase tracking-wide text-[#78716C] mb-2">Fatturazione</h2>
+            <h2 className="text-xs uppercase tracking-wide text-[#777777] mb-2">Fatturazione</h2>
             {billing.is_business ? (
               <>
-                <p className="text-sm text-[#57534E]">{billing.company}</p>
-                <p className="text-sm text-[#57534E]">P.IVA: {billing.vat_number}</p>
-                {billing.sdi_code && <p className="text-sm text-[#57534E]">SDI: {billing.sdi_code}</p>}
-                {billing.pec_address && <p className="text-sm text-[#57534E]">PEC: {billing.pec_address}</p>}
+                <p className="text-sm text-[#4A4D50]">{billing.company}</p>
+                <p className="text-sm text-[#4A4D50]">P.IVA: {billing.vat_number}</p>
+                {billing.sdi_code && <p className="text-sm text-[#4A4D50]">SDI: {billing.sdi_code}</p>}
+                {billing.pec_address && <p className="text-sm text-[#4A4D50]">PEC: {billing.pec_address}</p>}
               </>
             ) : (
               <>
-                <p className="text-sm text-[#57534E]">Privato</p>
-                {billing.codice_fiscale && <p className="text-sm text-[#57534E]">C.F.: {billing.codice_fiscale}</p>}
+                <p className="text-sm text-[#4A4D50]">Privato</p>
+                {billing.codice_fiscale && <p className="text-sm text-[#4A4D50]">C.F.: {billing.codice_fiscale}</p>}
               </>
             )}
           </div>
           <div>
-            <h2 className="text-xs uppercase tracking-wide text-[#78716C] mb-2">Metodo di spedizione</h2>
-            <p className="text-sm text-[#57534E]">{order.shipping_option?.name}</p>
-            <p className="text-sm text-[#57534E]">Peso totale: {order.weight_kg} kg</p>
-            {order.tracking && <p className="text-sm text-[#57534E]">Tracking: <strong>{order.tracking}</strong></p>}
+            <h2 className="text-xs uppercase tracking-wide text-[#777777] mb-2">Metodo di spedizione</h2>
+            <p className="text-sm text-[#4A4D50]">{order.shipping_option?.name}</p>
+            <p className="text-sm text-[#4A4D50]">Peso totale: {order.weight_kg} kg</p>
+            {order.tracking && <p className="text-sm text-[#4A4D50]">Tracking: <strong>{order.tracking}</strong></p>}
           </div>
         </div>
 
         {(order.withdrawals || []).length > 0 && (
-          <div className="mb-6 border border-[#C05A3E] bg-[#FBEAE5] p-4" data-testid="admin-order-withdrawals">
-            <h2 className="text-xs uppercase tracking-wide text-[#A64B32] mb-2 font-medium">Recesso richiesto dal cliente</h2>
+          <div className="mb-6 border border-[#2E3192] bg-[#E9EAF7] p-4" data-testid="admin-order-withdrawals">
+            <h2 className="text-xs uppercase tracking-wide text-[#23266F] mb-2 font-medium">Recesso richiesto dal cliente</h2>
             {order.withdrawals.map((w) => (
-              <div key={w.id} className="text-sm text-[#1C1917] mb-2 last:mb-0">
+              <div key={w.id} className="text-sm text-[#101213] mb-2 last:mb-0">
                 <p><strong>{w.request_number}</strong> · ricevuta il {new Date(w.received_at).toLocaleString("it-IT")}</p>
-                <ul className="list-disc pl-5 text-[#57534E]">
+                <ul className="list-disc pl-5 text-[#4A4D50]">
                   {(w.items || []).map((it, i) => (<li key={i}>{it.name} × {it.quantity}{it.ordered_quantity ? ` (su ${it.ordered_quantity})` : ""}</li>))}
                 </ul>
-                {w.note && <p className="text-[#57534E]">Nota: {w.note}</p>}
+                {w.note && <p className="text-[#4A4D50]">Nota: {w.note}</p>}
               </div>
             ))}
-            {billing.is_business && <p className="text-xs text-[#A64B32] mt-2">Cliente azienda: per legge il recesso spetta solo ai consumatori.</p>}
+            {billing.is_business && <p className="text-xs text-[#23266F] mt-2">Cliente azienda: per legge il recesso spetta solo ai consumatori.</p>}
           </div>
         )}
 
-        <h2 className="text-xs uppercase tracking-wide text-[#78716C] mb-2">Articoli — per la preparazione</h2>
-        <table className="w-full text-sm mb-6 border border-[#E2DDD5]">
-          <thead className="bg-[#F1EEE8] text-left">
+        <h2 className="text-xs uppercase tracking-wide text-[#777777] mb-2">Articoli — per la preparazione</h2>
+        <table className="w-full text-sm mb-6 border border-[#E4E4E4]">
+          <thead className="bg-[#F4F4F4] text-left">
             <tr>
               <th className="px-3 py-2 font-medium">Prodotto</th>
               <th className="px-3 py-2 font-medium">Collezione</th>
@@ -309,9 +309,9 @@ export default function AdminOrderDetail() {
           </thead>
           <tbody>
             {(order.items || []).map((it, i) => (
-              <tr key={i} className="border-t border-[#E2DDD5]">
+              <tr key={i} className="border-t border-[#E4E4E4]">
                 <td className="px-3 py-2">{it.name}</td>
-                <td className="px-3 py-2 text-[#78716C]">{it.collection}</td>
+                <td className="px-3 py-2 text-[#777777]">{it.collection}</td>
                 <td className="px-3 py-2 text-right">{it.quantity}</td>
                 <td className="px-3 py-2 text-right">{eur(it.price)}</td>
                 <td className="px-3 py-2 text-right font-medium">{eur(it.price * it.quantity)}</td>
@@ -323,22 +323,22 @@ export default function AdminOrderDetail() {
         <div className="flex justify-end">
           <table className="text-sm w-64">
             <tbody>
-              <tr><td className="py-1 text-[#78716C]">Subtotale</td><td className="py-1 text-right">{eur(order.subtotal)}</td></tr>
-              <tr><td className="py-1 text-[#78716C]">Spedizione</td><td className="py-1 text-right">{eur(order.shipping_cost)}</td></tr>
+              <tr><td className="py-1 text-[#777777]">Subtotale</td><td className="py-1 text-right">{eur(order.subtotal)}</td></tr>
+              <tr><td className="py-1 text-[#777777]">Spedizione</td><td className="py-1 text-right">{eur(order.shipping_cost)}</td></tr>
               {order.vat_amount_products != null && (
-                <tr><td className="py-1 text-[#78716C]">IVA</td><td className="py-1 text-right">{eur((order.vat_amount_products || 0) + (order.vat_amount_shipping || 0))}</td></tr>
+                <tr><td className="py-1 text-[#777777]">IVA</td><td className="py-1 text-right">{eur((order.vat_amount_products || 0) + (order.vat_amount_shipping || 0))}</td></tr>
               )}
-              <tr className="border-t border-[#E2DDD5]"><td className="py-2 font-medium">Totale</td><td className="py-2 text-right font-medium">{eur(order.total)}</td></tr>
+              <tr className="border-t border-[#E4E4E4]"><td className="py-2 font-medium">Totale</td><td className="py-2 text-right font-medium">{eur(order.total)}</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div className="no-print mt-6 border border-[#E2DDD5] bg-white p-6 grid sm:grid-cols-2 gap-4">
+      <div className="no-print mt-6 border border-[#E4E4E4] bg-white p-6 grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium text-[#78716C] mb-1.5">Stato ordine</label>
+          <label className="block text-xs font-medium text-[#777777] mb-1.5">Stato ordine</label>
           <Select value={order.status} onValueChange={updateStatus}>
-            <SelectTrigger data-testid="admin-order-detail-status" className="h-10 bg-white border-[#E2DDD5]"><SelectValue /></SelectTrigger>
+            <SelectTrigger data-testid="admin-order-detail-status" className="h-10 bg-white border-[#E4E4E4]"><SelectValue /></SelectTrigger>
             <SelectContent className="bg-white">
               {STATUS_OPTS.map((s) => (s === "invoiced" && !order.invoice && order.status !== "invoiced"
                 ? <SelectItem key={s} value={s} disabled>Fatturato (allega prima il PDF)</SelectItem>
@@ -346,21 +346,21 @@ export default function AdminOrderDetail() {
             </SelectContent>
           </Select>
           {!order.invoice && order.status !== "invoiced" && (
-            <p data-testid="invoice-needed-hint" className="text-xs text-[#78716C] mt-1.5">
+            <p data-testid="invoice-needed-hint" className="text-xs text-[#777777] mt-1.5">
               Per «Fatturato» allega prima la fattura o la ricevuta qui sotto.
             </p>
           )}
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#78716C] mb-1.5">Codice tracking</label>
+          <label className="block text-xs font-medium text-[#777777] mb-1.5">Codice tracking</label>
           <div className="flex gap-2">
             <input
               value={tracking}
               onChange={(e) => setTracking(e.target.value)}
               placeholder="Cod. tracking"
-              className="flex-1 border border-[#E2DDD5] px-3 py-2 text-sm focus:outline-none focus:border-[#C05A3E]"
+              className="flex-1 border border-[#E4E4E4] px-3 py-2 text-sm focus:outline-none focus:border-[#2E3192]"
             />
-            <button onClick={saveTracking} className="bg-[#1C1917] text-white text-sm px-4 py-2 hover:bg-[#3D3835]">Salva</button>
+            <button onClick={saveTracking} className="bg-[#101213] text-white text-sm px-4 py-2 hover:bg-[#2A2D30]">Salva</button>
           </div>
         </div>
       </div>

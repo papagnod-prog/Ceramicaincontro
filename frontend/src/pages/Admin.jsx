@@ -143,7 +143,7 @@ export default function Admin() {
   const productFiltersActive = productSearch.trim() !== "" || productCollection !== "all";
 
   if (loading || !user || user.role !== "admin")
-    return <div className="max-w-6xl mx-auto px-4 py-24 text-[#78716C]">Caricamento…</div>;
+    return <div className="max-w-6xl mx-auto px-4 py-24 text-[#777777]">Caricamento…</div>;
 
   const openNew = () => {
     setForm(EMPTY_PRODUCT);
@@ -357,16 +357,16 @@ export default function Admin() {
       (!rateFilter.region || r.region === rateFilter.region)
   );
 
-  const inputCls = "w-full bg-white border border-[#E2DDD5] px-3 py-2 focus:outline-none focus:border-[#C05A3E] text-sm";
+  const inputCls = "w-full bg-white border border-[#E4E4E4] px-3 py-2 focus:outline-none focus:border-[#2E3192] text-sm";
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <Link to="/account" className="inline-flex items-center gap-2 text-sm text-[#78716C] hover:text-[#1C1917] mb-6">
+      <Link to="/account" className="inline-flex items-center gap-2 text-sm text-[#777777] hover:text-[#101213] mb-6">
         <ArrowLeft className="w-4 h-4" /> Torna all'account
       </Link>
       <h1 className="font-serif-display text-4xl font-light mb-8">Pannello Amministrazione</h1>
 
-      <div data-testid="admin-navigation-bar" className="flex gap-2 border-b border-[#E2DDD5] mb-8 overflow-x-auto whitespace-nowrap">
+      <div data-testid="admin-navigation-bar" className="flex gap-2 border-b border-[#E4E4E4] mb-8 overflow-x-auto whitespace-nowrap">
         {[
           ["dashboard", "Dashboard", LayoutGrid],
           ["products", "Prodotti", Package],
@@ -381,7 +381,7 @@ export default function Admin() {
             data-testid={`admin-tab-${k}`}
             onClick={() => setTab(k)}
             className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
-              tab === k ? "border-[#C05A3E] text-[#1C1917]" : "border-transparent text-[#78716C] hover:text-[#1C1917]"
+              tab === k ? "border-[#2E3192] text-[#101213]" : "border-transparent text-[#777777] hover:text-[#101213]"
             }`}
           >
             <Icon className="w-4 h-4" /> {label}
@@ -405,7 +405,7 @@ export default function Admin() {
             ["Richieste campioni", stats.sample_requests ?? 0],
             ["Preventivi aperti", stats.open_quote_requests ?? 0],
           ].map(([label, val]) => (
-            <div key={label} className="bg-white border border-[#E2DDD5] p-6">
+            <div key={label} className="bg-white border border-[#E4E4E4] p-6">
               <p className="eyebrow mb-2">{label}</p>
               <p className="font-serif-display text-3xl">{val}</p>
             </div>
@@ -418,9 +418,9 @@ export default function Admin() {
         <div>
           <div className="flex flex-col sm:flex-row sm:items-end gap-3 mb-4" data-testid="admin-product-filters">
             <div className="flex-1 sm:max-w-sm">
-              <label htmlFor="admin-product-search" className="block text-xs font-medium text-[#57534E] mb-1.5">Cerca prodotto</label>
+              <label htmlFor="admin-product-search" className="block text-xs font-medium text-[#4A4D50] mb-1.5">Cerca prodotto</label>
               <div className="relative flex items-center">
-                <Search aria-hidden="true" className="w-4 h-4 absolute left-3 text-[#78716C]" />
+                <Search aria-hidden="true" className="w-4 h-4 absolute left-3 text-[#777777]" />
                 <input
                   id="admin-product-search"
                   aria-label="Cerca prodotto per nome o codice"
@@ -430,14 +430,14 @@ export default function Admin() {
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                   placeholder="Nome o codice, es. 60SP009"
-                  className="w-full h-10 pl-9 pr-3 bg-white border border-[#E2DDD5] text-sm focus:outline-none focus:border-[#C05A3E]"
+                  className="w-full h-10 pl-9 pr-3 bg-white border border-[#E4E4E4] text-sm focus:outline-none focus:border-[#2E3192]"
                 />
               </div>
             </div>
             <div className="sm:w-48">
-              <label htmlFor="admin-product-collection" className="block text-xs font-medium text-[#57534E] mb-1.5">Collezione</label>
+              <label htmlFor="admin-product-collection" className="block text-xs font-medium text-[#4A4D50] mb-1.5">Collezione</label>
               <Select value={productCollection} onValueChange={setProductCollection}>
-                <SelectTrigger id="admin-product-collection" data-testid="admin-product-collection" aria-label="Filtra per collezione" className="bg-white border-[#E2DDD5] rounded-none h-10">
+                <SelectTrigger id="admin-product-collection" data-testid="admin-product-collection" aria-label="Filtra per collezione" className="bg-white border-[#E4E4E4] rounded-none h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-white">
@@ -453,24 +453,24 @@ export default function Admin() {
                 type="button"
                 data-testid="admin-product-filters-reset"
                 onClick={() => { setProductSearch(""); setProductCollection("all"); }}
-                className="h-10 px-3 text-sm text-[#C05A3E] hover:text-[#A64B32] ci-link-underline self-start sm:self-end"
+                className="h-10 px-3 text-sm text-[#2E3192] hover:text-[#23266F] ci-link-underline self-start sm:self-end"
               >
                 Azzera filtri
               </button>
             )}
           </div>
           <div className="flex justify-between items-center mb-5">
-            <p className="text-sm text-[#78716C]" data-testid="admin-product-count" aria-live="polite">
+            <p className="text-sm text-[#777777]" data-testid="admin-product-count" aria-live="polite">
               {productFiltersActive ? `${filteredProducts.length} di ${products.length} prodotti` : `${products.length} prodotti`}
             </p>
             <button onClick={openNew} data-testid="admin-add-product-btn"
-              className="inline-flex items-center gap-2 bg-[#C05A3E] text-white px-4 py-2.5 text-sm font-medium hover:bg-[#A64B32] transition-colors">
+              className="inline-flex items-center gap-2 bg-[#2E3192] text-white px-4 py-2.5 text-sm font-medium hover:bg-[#23266F] transition-colors">
               <Plus className="w-4 h-4" /> Nuovo prodotto
             </button>
           </div>
-          <div className="overflow-x-auto bg-white border border-[#E2DDD5]">
+          <div className="overflow-x-auto bg-white border border-[#E4E4E4]">
             <table data-testid="admin-product-table" className="w-full text-sm">
-              <thead className="bg-[#F1EEE8] text-left">
+              <thead className="bg-[#F4F4F4] text-left">
                 <tr>
                   <th className="px-4 py-3 font-medium">Prodotto</th>
                   <th className="px-4 py-3 font-medium">Collezione</th>
@@ -481,28 +481,28 @@ export default function Admin() {
               </thead>
               <tbody>
                 {productsStatus === "loading" && (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#78716C]">Caricamento prodotti…</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#777777]">Caricamento prodotti…</td></tr>
                 )}
                 {productsStatus === "error" && (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#57534E]">
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#4A4D50]">
                     Impossibile caricare i prodotti.{" "}
-                    <button onClick={loadAll} className="text-[#C05A3E] font-medium ci-link-underline">Riprova</button>
+                    <button onClick={loadAll} className="text-[#2E3192] font-medium ci-link-underline">Riprova</button>
                   </td></tr>
                 )}
                 {productsStatus === "ready" && filteredProducts.length === 0 && (
-                  <tr><td colSpan={5} data-testid="admin-product-empty" className="px-4 py-8 text-center text-[#78716C]">
+                  <tr><td colSpan={5} data-testid="admin-product-empty" className="px-4 py-8 text-center text-[#777777]">
                     Nessun prodotto corrisponde ai filtri.
                   </td></tr>
                 )}
                 {filteredProducts.map((p) => (
-                  <tr key={p.id} className="border-t border-[#E2DDD5]">
+                  <tr key={p.id} className="border-t border-[#E4E4E4]">
                     <td className="px-4 py-3 font-medium">{p.name}</td>
-                    <td className="px-4 py-3 text-[#78716C]">{p.collection}</td>
+                    <td className="px-4 py-3 text-[#777777]">{p.collection}</td>
                     <td className="px-4 py-3">{eur(p.price)}</td>
                     <td className="px-4 py-3">{p.stock}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <button onClick={() => openEdit(p)} data-testid={`edit-product-${p.id}`} className="p-2 hover:bg-[#F1EEE8] rounded"><Pencil className="w-4 h-4" /></button>
-                      <button onClick={() => deleteProduct(p.id)} data-testid={`delete-product-${p.id}`} className="p-2 hover:bg-[#FBEAE5] rounded text-[#C05A3E]"><Trash2 className="w-4 h-4" /></button>
+                      <button onClick={() => openEdit(p)} data-testid={`edit-product-${p.id}`} className="p-2 hover:bg-[#F4F4F4] rounded"><Pencil className="w-4 h-4" /></button>
+                      <button onClick={() => deleteProduct(p.id)} data-testid={`delete-product-${p.id}`} className="p-2 hover:bg-[#E9EAF7] rounded text-[#2E3192]"><Trash2 className="w-4 h-4" /></button>
                     </td>
                   </tr>
                 ))}
@@ -514,9 +514,9 @@ export default function Admin() {
 
       {/* Orders */}
       {tab === "orders" && (
-        <div className="overflow-x-auto bg-white border border-[#E2DDD5]">
+        <div className="overflow-x-auto bg-white border border-[#E4E4E4]">
           <table data-testid="admin-order-table" className="w-full text-sm">
-            <thead className="bg-[#F1EEE8] text-left">
+            <thead className="bg-[#F4F4F4] text-left">
               <tr>
                 <th className="px-4 py-3 font-medium">Ordine</th>
                 <th className="px-4 py-3 font-medium">Cliente</th>
@@ -531,7 +531,7 @@ export default function Admin() {
                 <tr
                   key={o.id}
                   data-testid={`order-row-${o.id}`}
-                  className="border-t border-[#E2DDD5] cursor-pointer hover:bg-[#F8F6F2]"
+                  className="border-t border-[#E4E4E4] cursor-pointer hover:bg-[#FFFFFF]"
                   onClick={(e) => {
                     if (e.target.closest?.("input, button, select, [role=option], [role=listbox], [role=combobox]")) return;
                     navigate(`/admin/ordini/${o.id}`);
@@ -539,21 +539,21 @@ export default function Admin() {
                 >
                   <td className="px-4 py-3">
                     <div className="font-medium">{o.order_number}</div>
-                    <div className="text-xs text-[#78716C]">{new Date(o.created_at).toLocaleDateString("it-IT")}</div>
+                    <div className="text-xs text-[#777777]">{new Date(o.created_at).toLocaleDateString("it-IT")}</div>
                   </td>
                   <td className="px-4 py-3">
                     <div>{o.customer?.name}</div>
-                    <div className="text-xs text-[#78716C]">{o.customer?.email}</div>
+                    <div className="text-xs text-[#777777]">{o.customer?.email}</div>
                   </td>
                   <td className="px-4 py-3 font-medium">{eur(o.total)}</td>
                   <td className="px-4 py-3">
-                    <span className={paymentOk(o) ? "text-[#3F7A4F]" : "text-[#78716C]"}>
+                    <span className={paymentOk(o) ? "text-[#3F7A4F]" : "text-[#777777]"}>
                       {paymentLabel(o)}
                     </span>
                   </td>
                   <td className="px-4 py-3 min-w-[160px]">
                     <Select value={o.status} onValueChange={(v) => updateOrderStatus(o, v)}>
-                      <SelectTrigger aria-label="Stato ordine" data-testid={`order-status-${o.id}`} className="h-9 bg-white border-[#E2DDD5]"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Stato ordine" data-testid={`order-status-${o.id}`} className="h-9 bg-white border-[#E4E4E4]"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-white">
                         {STATUS_OPTS.map((s) => (s === "invoiced" && !o.invoice && o.status !== "invoiced"
                           ? <SelectItem key={s} value={s} disabled>Fatturato (allega prima il PDF)</SelectItem>
@@ -566,22 +566,22 @@ export default function Admin() {
                       defaultValue={o.tracking}
                       placeholder="Cod. tracking"
                       onBlur={(e) => { if (e.target.value !== o.tracking) updateTracking(o, e.target.value); }}
-                      className="border border-[#E2DDD5] px-2 py-1.5 w-32 text-xs focus:outline-none focus:border-[#C05A3E]"
+                      className="border border-[#E4E4E4] px-2 py-1.5 w-32 text-xs focus:outline-none focus:border-[#2E3192]"
                     />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {orders.length === 0 && <div className="p-10 text-center text-[#78716C]">Nessun ordine.</div>}
+          {orders.length === 0 && <div className="p-10 text-center text-[#777777]">Nessun ordine.</div>}
         </div>
       )}
 
       {/* Samples */}
       {tab === "samples" && (
-        <div className="overflow-x-auto bg-white border border-[#E2DDD5]">
+        <div className="overflow-x-auto bg-white border border-[#E4E4E4]">
           <table data-testid="admin-sample-table" className="w-full text-sm">
-            <thead className="bg-[#F1EEE8] text-left">
+            <thead className="bg-[#F4F4F4] text-left">
               <tr>
                 <th className="px-4 py-3 font-medium">Richiesta</th>
                 <th className="px-4 py-3 font-medium">Cliente</th>
@@ -593,25 +593,25 @@ export default function Admin() {
             </thead>
             <tbody>
               {samples.map((s) => (
-                <tr key={s.id} className="border-t border-[#E2DDD5]">
+                <tr key={s.id} className="border-t border-[#E4E4E4]">
                   <td className="px-4 py-3">
                     <div className="font-medium">{s.request_number}</div>
-                    <div className="text-xs text-[#78716C]">{new Date(s.created_at).toLocaleDateString("it-IT")}</div>
+                    <div className="text-xs text-[#777777]">{new Date(s.created_at).toLocaleDateString("it-IT")}</div>
                   </td>
                   <td className="px-4 py-3">
                     <div>{s.customer?.name}</div>
-                    <div className="text-xs text-[#78716C]">{s.customer?.email}</div>
+                    <div className="text-xs text-[#777777]">{s.customer?.email}</div>
                   </td>
-                  <td className="px-4 py-3 text-[#78716C]">
+                  <td className="px-4 py-3 text-[#777777]">
                     {(s.items || []).map((it) => it.name).join(", ")}
                   </td>
-                  <td className="px-4 py-3 text-[#78716C]">
+                  <td className="px-4 py-3 text-[#777777]">
                     {s.payment_method === "bank_transfer" ? "Bonifico" : "Carta"} &middot;{" "}
                     {s.payment_status === "paid" ? "Pagato" : s.payment_status === "awaiting_transfer" ? "In attesa" : s.payment_status === "pending" ? "In corso" : s.payment_status || "-"}
                   </td>
                   <td className="px-4 py-3 min-w-[160px]">
                     <Select value={s.status} onValueChange={(v) => updateSampleStatus(s, v)}>
-                      <SelectTrigger aria-label="Stato campione" data-testid={`sample-status-${s.id}`} className="h-9 bg-white border-[#E2DDD5]"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Stato campione" data-testid={`sample-status-${s.id}`} className="h-9 bg-white border-[#E4E4E4]"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-white">
                         {SAMPLE_STATUS_OPTS.map((st) => (<SelectItem key={st} value={st}>{SAMPLE_STATUS_LABEL[st]}</SelectItem>))}
                       </SelectContent>
@@ -622,22 +622,22 @@ export default function Admin() {
                       defaultValue={s.tracking}
                       placeholder="Cod. tracking"
                       onBlur={(e) => { if (e.target.value !== s.tracking) updateSampleTracking(s, e.target.value); }}
-                      className="border border-[#E2DDD5] px-2 py-1.5 w-32 text-xs focus:outline-none focus:border-[#C05A3E]"
+                      className="border border-[#E4E4E4] px-2 py-1.5 w-32 text-xs focus:outline-none focus:border-[#2E3192]"
                     />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {samples.length === 0 && <div className="p-10 text-center text-[#78716C]">Nessuna richiesta campioni.</div>}
+          {samples.length === 0 && <div className="p-10 text-center text-[#777777]">Nessuna richiesta campioni.</div>}
         </div>
       )}
 
       {/* Quotes */}
       {tab === "quotes" && (
-        <div className="overflow-x-auto bg-white border border-[#E2DDD5]">
+        <div className="overflow-x-auto bg-white border border-[#E4E4E4]">
           <table data-testid="admin-quote-table" className="w-full text-sm">
-            <thead className="bg-[#F1EEE8] text-left">
+            <thead className="bg-[#F4F4F4] text-left">
               <tr>
                 <th className="px-4 py-3 font-medium">Richiesta</th>
                 <th className="px-4 py-3 font-medium">Cliente</th>
@@ -650,25 +650,25 @@ export default function Admin() {
             <tbody>
               {quotes.map((q) => (
                 <tr key={q.id} data-testid={`quote-row-${q.id}`}
-                  className="border-t border-[#E2DDD5] cursor-pointer hover:bg-[#F8F6F2]"
+                  className="border-t border-[#E4E4E4] cursor-pointer hover:bg-[#FFFFFF]"
                   onClick={(e) => {
                     if (e.target.closest?.("input, button, select, [role=option], [role=listbox], [role=combobox]")) return;
                     navigate(`/admin/preventivi/${q.id}`);
                   }}>
                   <td className="px-4 py-3">
                     <div className="font-medium">{q.request_number}</div>
-                    <div className="text-xs text-[#78716C]">{new Date(q.created_at).toLocaleDateString("it-IT")}</div>
+                    <div className="text-xs text-[#777777]">{new Date(q.created_at).toLocaleDateString("it-IT")}</div>
                   </td>
                   <td className="px-4 py-3">
                     <div>{q.name}{q.company ? ` · ${q.company}` : ""}</div>
-                    <div className="text-xs text-[#78716C]">{q.email}</div>
-                    <div className="text-xs text-[#78716C]">{q.profession}</div>
+                    <div className="text-xs text-[#777777]">{q.email}</div>
+                    <div className="text-xs text-[#777777]">{q.profession}</div>
                   </td>
-                  <td className="px-4 py-3 text-[#78716C]">{q.project_type}</td>
-                  <td className="px-4 py-3 text-[#78716C]">{q.estimated_sqm ? `${q.estimated_sqm} m²` : "-"}</td>
+                  <td className="px-4 py-3 text-[#777777]">{q.project_type}</td>
+                  <td className="px-4 py-3 text-[#777777]">{q.estimated_sqm ? `${q.estimated_sqm} m²` : "-"}</td>
                   <td className="px-4 py-3 min-w-[170px]">
                     <Select value={q.status} onValueChange={(v) => updateQuoteStatus(q, v)}>
-                      <SelectTrigger aria-label="Stato preventivo" data-testid={`quote-status-${q.id}`} className="h-9 bg-white border-[#E2DDD5]"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Stato preventivo" data-testid={`quote-status-${q.id}`} className="h-9 bg-white border-[#E4E4E4]"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-white">
                         {QUOTE_STATUS_OPTS.map((st) => (<SelectItem key={st} value={st}>{QUOTE_STATUS_LABEL[st]}</SelectItem>))}
                       </SelectContent>
@@ -681,14 +681,14 @@ export default function Admin() {
                       defaultValue={q.quoted_amount ?? ""}
                       placeholder="0.00"
                       onBlur={(e) => { if (e.target.value !== String(q.quoted_amount ?? "")) updateQuoteAmount(q, e.target.value); }}
-                      className="border border-[#E2DDD5] px-2 py-1.5 w-24 text-xs focus:outline-none focus:border-[#C05A3E]"
+                      className="border border-[#E4E4E4] px-2 py-1.5 w-24 text-xs focus:outline-none focus:border-[#2E3192]"
                     />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {quotes.length === 0 && <div className="p-10 text-center text-[#78716C]">Nessun preventivo richiesto.</div>}
+          {quotes.length === 0 && <div className="p-10 text-center text-[#777777]">Nessun preventivo richiesto.</div>}
         </div>
       )}
 
@@ -700,13 +700,13 @@ export default function Admin() {
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-serif-display text-2xl">Fasce di peso</h3>
               <button onClick={openNewBracket} data-testid="admin-add-bracket-btn"
-                className="inline-flex items-center gap-2 bg-[#C05A3E] text-white px-4 py-2.5 text-sm font-medium hover:bg-[#A64B32] transition-colors">
+                className="inline-flex items-center gap-2 bg-[#2E3192] text-white px-4 py-2.5 text-sm font-medium hover:bg-[#23266F] transition-colors">
                 <Plus className="w-4 h-4" /> Nuova fascia
               </button>
             </div>
-            <div className="overflow-x-auto bg-white border border-[#E2DDD5]">
+            <div className="overflow-x-auto bg-white border border-[#E4E4E4]">
               <table className="w-full text-sm" data-testid="admin-bracket-table">
-                <thead className="bg-[#F1EEE8] text-left">
+                <thead className="bg-[#F4F4F4] text-left">
                   <tr>
                     <th className="px-4 py-3 font-medium">Etichetta</th>
                     <th className="px-4 py-3 font-medium">Min kg</th>
@@ -717,114 +717,114 @@ export default function Admin() {
                 </thead>
                 <tbody>
                   {[...brackets].sort((a, b) => a.min_kg - b.min_kg).map((b) => (
-                    <tr key={b.id} className="border-t border-[#E2DDD5]">
+                    <tr key={b.id} className="border-t border-[#E4E4E4]">
                       <td className="px-4 py-3 font-medium">{b.label}</td>
                       <td className="px-4 py-3">{b.min_kg}</td>
                       <td className="px-4 py-3">{b.max_kg ?? "oltre"}</td>
                       <td className="px-4 py-3">{b.order}</td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <button onClick={() => openEditBracket(b)} className="p-2 hover:bg-[#F1EEE8] rounded"><Pencil className="w-4 h-4" /></button>
-                        <button onClick={() => deleteBracket(b.id)} className="p-2 hover:bg-[#FBEAE5] rounded text-[#C05A3E]"><Trash2 className="w-4 h-4" /></button>
+                        <button onClick={() => openEditBracket(b)} className="p-2 hover:bg-[#F4F4F4] rounded"><Pencil className="w-4 h-4" /></button>
+                        <button onClick={() => deleteBracket(b.id)} className="p-2 hover:bg-[#E9EAF7] rounded text-[#2E3192]"><Trash2 className="w-4 h-4" /></button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {brackets.length === 0 && <div className="p-8 text-center text-[#78716C]">Nessuna fascia di peso configurata.</div>}
+              {brackets.length === 0 && <div className="p-8 text-center text-[#777777]">Nessuna fascia di peso configurata.</div>}
             </div>
           </section>
 
           {/* VAT rates */}
           <section>
             <h3 className="font-serif-display text-2xl mb-4">Aliquote IVA</h3>
-            <form onSubmit={saveVat} className="bg-white border border-[#E2DDD5] p-5 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end" data-testid="admin-vat-form">
+            <form onSubmit={saveVat} className="bg-white border border-[#E4E4E4] p-5 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end" data-testid="admin-vat-form">
               <div>
-                <label htmlFor="admin-iva-prodotti" className="text-xs text-[#78716C] block mb-1">IVA prodotti (%)</label>
+                <label htmlFor="admin-iva-prodotti" className="text-xs text-[#777777] block mb-1">IVA prodotti (%)</label>
                 <input id="admin-iva-prodotti" aria-label="IVA prodotti (%)" type="number" step="0.01" min="0" max="100" className={inputCls}
                   value={vatRates.vat_rate_products}
                   onChange={(e) => setVatRates((v) => ({ ...v, vat_rate_products: e.target.value }))}
                   data-testid="admin-vat-products" />
               </div>
               <div>
-                <label htmlFor="admin-iva-trasporto" className="text-xs text-[#78716C] block mb-1">IVA trasporto (%)</label>
+                <label htmlFor="admin-iva-trasporto" className="text-xs text-[#777777] block mb-1">IVA trasporto (%)</label>
                 <input id="admin-iva-trasporto" aria-label="IVA trasporto (%)" type="number" step="0.01" min="0" max="100" className={inputCls}
                   value={vatRates.vat_rate_shipping}
                   onChange={(e) => setVatRates((v) => ({ ...v, vat_rate_shipping: e.target.value }))}
                   data-testid="admin-vat-shipping" />
               </div>
-              <button type="submit" className="bg-[#C05A3E] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#A64B32] transition-colors h-fit">Salva</button>
+              <button type="submit" className="bg-[#2E3192] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#23266F] transition-colors h-fit">Salva</button>
             </form>
-            <p className="text-xs text-[#78716C] mt-2">I prezzi di prodotti e spedizione sono mostrati IVA esclusa. Queste aliquote vengono applicate al checkout.</p>
+            <p className="text-xs text-[#777777] mt-2">I prezzi di prodotti e spedizione sono mostrati IVA esclusa. Queste aliquote vengono applicate al checkout.</p>
           </section>
 
           {/* Unloading service */}
           <section>
             <h3 className="font-serif-display text-2xl mb-4">Consegna a piano strada (sponda idraulica + trans pallet)</h3>
-            <form onSubmit={saveUnloading} className="bg-white border border-[#E2DDD5] p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-end" data-testid="admin-unloading-form">
+            <form onSubmit={saveUnloading} className="bg-white border border-[#E4E4E4] p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-end" data-testid="admin-unloading-form">
               <div>
-                <label htmlFor="admin-etichetta" className="text-xs text-[#78716C] block mb-1">Etichetta</label>
+                <label htmlFor="admin-etichetta" className="text-xs text-[#777777] block mb-1">Etichetta</label>
                 <input id="admin-etichetta" aria-label="Etichetta" className={inputCls} value={unloading.label} onChange={(e) => setUnloading((u) => ({ ...u, label: e.target.value }))} />
               </div>
-              <button type="submit" className="bg-[#C05A3E] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#A64B32] transition-colors h-fit">Salva</button>
+              <button type="submit" className="bg-[#2E3192] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#23266F] transition-colors h-fit">Salva</button>
             </form>
-            <p className="text-xs text-[#78716C] mt-2">Servizio sempre incluso, senza costo aggiuntivo. La consegna è tassativamente al piano strada. Visibile in checkout solo quando si seleziona la spedizione con corriere.</p>
+            <p className="text-xs text-[#777777] mt-2">Servizio sempre incluso, senza costo aggiuntivo. La consegna è tassativamente al piano strada. Visibile in checkout solo quando si seleziona la spedizione con corriere.</p>
           </section>
 
           {/* Payment settings: IBAN bonifico + chiavi Stripe/PayPal */}
           <section>
             <h3 className="font-serif-display text-2xl mb-4">Pagamenti</h3>
-            <form onSubmit={savePaymentSettings} className="bg-white border border-[#E2DDD5] p-5 grid sm:grid-cols-3 gap-3 items-end" data-testid="admin-payment-settings-form">
-              <div className="sm:col-span-3 text-sm font-medium text-[#57534E] -mb-1">Bonifico bancario</div>
+            <form onSubmit={savePaymentSettings} className="bg-white border border-[#E4E4E4] p-5 grid sm:grid-cols-3 gap-3 items-end" data-testid="admin-payment-settings-form">
+              <div className="sm:col-span-3 text-sm font-medium text-[#4A4D50] -mb-1">Bonifico bancario</div>
               <div>
-                <label htmlFor="admin-iban" className="text-xs text-[#78716C] block mb-1">IBAN</label>
+                <label htmlFor="admin-iban" className="text-xs text-[#777777] block mb-1">IBAN</label>
                 <input id="admin-iban" aria-label="IBAN" className={inputCls} value={paymentSettings.bank_transfer_iban} onChange={(e) => setPaymentSettings((p) => ({ ...p, bank_transfer_iban: e.target.value }))} data-testid="admin-payment-iban" />
               </div>
               <div>
-                <label htmlFor="admin-titolare-conto" className="text-xs text-[#78716C] block mb-1">Titolare conto</label>
+                <label htmlFor="admin-titolare-conto" className="text-xs text-[#777777] block mb-1">Titolare conto</label>
                 <input id="admin-titolare-conto" aria-label="Titolare conto" className={inputCls} value={paymentSettings.bank_transfer_holder} onChange={(e) => setPaymentSettings((p) => ({ ...p, bank_transfer_holder: e.target.value }))} data-testid="admin-payment-holder" />
               </div>
               <div>
-                <label htmlFor="admin-bic-swift" className="text-xs text-[#78716C] block mb-1">BIC/SWIFT</label>
+                <label htmlFor="admin-bic-swift" className="text-xs text-[#777777] block mb-1">BIC/SWIFT</label>
                 <input id="admin-bic-swift" aria-label="BIC/SWIFT" className={inputCls} value={paymentSettings.bank_transfer_bic} onChange={(e) => setPaymentSettings((p) => ({ ...p, bank_transfer_bic: e.target.value }))} data-testid="admin-payment-bic" />
               </div>
-              <div className="sm:col-span-3 text-sm font-medium text-[#57534E] mt-3 -mb-1">Stripe (informativo: la chiave attiva è la variabile STRIPE_SECRET_KEY sul server)</div>
+              <div className="sm:col-span-3 text-sm font-medium text-[#4A4D50] mt-3 -mb-1">Stripe (informativo: la chiave attiva è la variabile STRIPE_SECRET_KEY sul server)</div>
               <div>
-                <label htmlFor="admin-publishable-key" className="text-xs text-[#78716C] block mb-1">Publishable key</label>
+                <label htmlFor="admin-publishable-key" className="text-xs text-[#777777] block mb-1">Publishable key</label>
                 <input id="admin-publishable-key" aria-label="Publishable key" className={inputCls} value={paymentSettings.stripe_publishable_key} onChange={(e) => setPaymentSettings((p) => ({ ...p, stripe_publishable_key: e.target.value }))} data-testid="admin-stripe-publishable" />
               </div>
               <div>
-                <label htmlFor="admin-secret-key" className="text-xs text-[#78716C] block mb-1">Secret key</label>
+                <label htmlFor="admin-secret-key" className="text-xs text-[#777777] block mb-1">Secret key</label>
                 <input id="admin-secret-key" aria-label="Secret key" type="password" className={inputCls} value={paymentSettings.stripe_secret_key} onChange={(e) => setPaymentSettings((p) => ({ ...p, stripe_secret_key: e.target.value }))} data-testid="admin-stripe-secret" />
               </div>
-              <div className="sm:col-span-3 text-sm font-medium text-[#57534E] mt-3 -mb-1">PayPal (chiavi salvate, non ancora attivo in checkout)</div>
+              <div className="sm:col-span-3 text-sm font-medium text-[#4A4D50] mt-3 -mb-1">PayPal (chiavi salvate, non ancora attivo in checkout)</div>
               <div>
-                <label htmlFor="admin-client-id" className="text-xs text-[#78716C] block mb-1">Client ID</label>
+                <label htmlFor="admin-client-id" className="text-xs text-[#777777] block mb-1">Client ID</label>
                 <input id="admin-client-id" aria-label="Client ID" className={inputCls} value={paymentSettings.paypal_client_id} onChange={(e) => setPaymentSettings((p) => ({ ...p, paypal_client_id: e.target.value }))} data-testid="admin-paypal-client-id" />
               </div>
               <div>
-                <label htmlFor="admin-secret" className="text-xs text-[#78716C] block mb-1">Secret</label>
+                <label htmlFor="admin-secret" className="text-xs text-[#777777] block mb-1">Secret</label>
                 <input id="admin-secret" aria-label="Secret" type="password" className={inputCls} value={paymentSettings.paypal_secret} onChange={(e) => setPaymentSettings((p) => ({ ...p, paypal_secret: e.target.value }))} data-testid="admin-paypal-secret" />
               </div>
               <div className="sm:col-span-3">
-                <button type="submit" className="bg-[#C05A3E] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#A64B32] transition-colors">Salva impostazioni di pagamento</button>
+                <button type="submit" className="bg-[#2E3192] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#23266F] transition-colors">Salva impostazioni di pagamento</button>
               </div>
             </form>
-            <p className="text-xs text-[#78716C] mt-2">Il pagamento con carta si attiva impostando STRIPE_SECRET_KEY e STRIPE_WEBHOOK_SECRET sul server (Render). PayPal non è attivo.</p>
+            <p className="text-xs text-[#777777] mt-2">Il pagamento con carta si attiva impostando STRIPE_SECRET_KEY e STRIPE_WEBHOOK_SECRET sul server (Render). PayPal non è attivo.</p>
           </section>
 
           {/* Rates matrix */}
           <section>
             <h3 className="font-serif-display text-2xl mb-4">Tariffe per regione, peso e categoria</h3>
-            <form onSubmit={saveRate} className="bg-white border border-[#E2DDD5] p-5 grid sm:grid-cols-5 gap-3 items-end mb-5" data-testid="admin-rate-form">
+            <form onSubmit={saveRate} className="bg-white border border-[#E4E4E4] p-5 grid sm:grid-cols-5 gap-3 items-end mb-5" data-testid="admin-rate-form">
               <div>
-                <label htmlFor="admin-metodo" className="text-xs text-[#78716C] block mb-1">Metodo</label>
+                <label htmlFor="admin-metodo" className="text-xs text-[#777777] block mb-1">Metodo</label>
                 <select id="admin-metodo" aria-label="Metodo" className={inputCls} value={rateForm.shipping_option_id} onChange={(e) => setRateForm((f) => ({ ...f, shipping_option_id: e.target.value }))}>
                   <option value="">Seleziona…</option>
                   {shippingMethods.map((m) => (<option key={m.id} value={m.id}>{m.name}</option>))}
                 </select>
               </div>
               <div className="relative">
-                <label htmlFor="admin-rate-regions-toggle" className="text-xs text-[#78716C] block mb-1">Regioni</label>
+                <label htmlFor="admin-rate-regions-toggle" className="text-xs text-[#777777] block mb-1">Regioni</label>
                 <button
                   id="admin-rate-regions-toggle"
                   type="button"
@@ -839,17 +839,17 @@ export default function Admin() {
                       ? rateForm.regions[0]
                       : `${rateForm.regions.length} regioni selezionate`}
                   </span>
-                  <span className="text-[#78716C]">▾</span>
+                  <span className="text-[#777777]">▾</span>
                 </button>
                 {regionPickerOpen && (
-                  <div className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-[#E2DDD5] shadow-lg p-2" data-testid="admin-rate-regions-list">
+                  <div className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-[#E4E4E4] shadow-lg p-2" data-testid="admin-rate-regions-list">
                     <div className="flex justify-between mb-1 px-1">
-                      <button type="button" className="text-xs text-[#C05A3E] hover:underline" onClick={() => setRateForm((f) => ({ ...f, regions: [...regions] }))}>Seleziona tutte</button>
-                      <button type="button" className="text-xs text-[#78716C] hover:underline" onClick={() => setRateForm((f) => ({ ...f, regions: [] }))}>Deseleziona</button>
+                      <button type="button" className="text-xs text-[#2E3192] hover:underline" onClick={() => setRateForm((f) => ({ ...f, regions: [...regions] }))}>Seleziona tutte</button>
+                      <button type="button" className="text-xs text-[#777777] hover:underline" onClick={() => setRateForm((f) => ({ ...f, regions: [] }))}>Deseleziona</button>
                     </div>
                     {regions.map((r) => (
-                      <label key={r} className="flex items-center gap-2 px-1 py-1 text-sm hover:bg-[#F1EEE8] cursor-pointer">
-                        <input type="checkbox" aria-label={r} checked={rateForm.regions.includes(r)} onChange={() => toggleRateRegion(r)} className="accent-[#C05A3E]" />
+                      <label key={r} className="flex items-center gap-2 px-1 py-1 text-sm hover:bg-[#F4F4F4] cursor-pointer">
+                        <input type="checkbox" aria-label={r} checked={rateForm.regions.includes(r)} onChange={() => toggleRateRegion(r)} className="accent-[#2E3192]" />
                         {r}
                       </label>
                     ))}
@@ -857,7 +857,7 @@ export default function Admin() {
                 )}
               </div>
               <div className="relative">
-                <label htmlFor="admin-rate-categories-toggle" className="text-xs text-[#78716C] block mb-1">Categorie</label>
+                <label htmlFor="admin-rate-categories-toggle" className="text-xs text-[#777777] block mb-1">Categorie</label>
                 <button
                   id="admin-rate-categories-toggle"
                   type="button"
@@ -872,17 +872,17 @@ export default function Admin() {
                       ? rateForm.categories[0]
                       : `${rateForm.categories.length} categorie selezionate`}
                   </span>
-                  <span className="text-[#78716C]">▾</span>
+                  <span className="text-[#777777]">▾</span>
                 </button>
                 {categoryPickerOpen && (
-                  <div className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-[#E2DDD5] shadow-lg p-2" data-testid="admin-rate-categories-list">
+                  <div className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-[#E4E4E4] shadow-lg p-2" data-testid="admin-rate-categories-list">
                     <div className="flex justify-between mb-1 px-1">
-                      <button type="button" className="text-xs text-[#C05A3E] hover:underline" onClick={() => setRateForm((f) => ({ ...f, categories: [...collectionsList] }))}>Seleziona tutte</button>
-                      <button type="button" className="text-xs text-[#78716C] hover:underline" onClick={() => setRateForm((f) => ({ ...f, categories: [] }))}>Deseleziona</button>
+                      <button type="button" className="text-xs text-[#2E3192] hover:underline" onClick={() => setRateForm((f) => ({ ...f, categories: [...collectionsList] }))}>Seleziona tutte</button>
+                      <button type="button" className="text-xs text-[#777777] hover:underline" onClick={() => setRateForm((f) => ({ ...f, categories: [] }))}>Deseleziona</button>
                     </div>
                     {collectionsList.map((c) => (
-                      <label key={c} className="flex items-center gap-2 px-1 py-1 text-sm hover:bg-[#F1EEE8] cursor-pointer">
-                        <input type="checkbox" aria-label={c} checked={rateForm.categories.includes(c)} onChange={() => toggleRateCategory(c)} className="accent-[#C05A3E]" />
+                      <label key={c} className="flex items-center gap-2 px-1 py-1 text-sm hover:bg-[#F4F4F4] cursor-pointer">
+                        <input type="checkbox" aria-label={c} checked={rateForm.categories.includes(c)} onChange={() => toggleRateCategory(c)} className="accent-[#2E3192]" />
                         {c}
                       </label>
                     ))}
@@ -890,7 +890,7 @@ export default function Admin() {
                 )}
               </div>
               <div>
-                <label htmlFor="admin-fascia-di-peso" className="text-xs text-[#78716C] block mb-1">Fascia di peso</label>
+                <label htmlFor="admin-fascia-di-peso" className="text-xs text-[#777777] block mb-1">Fascia di peso</label>
                 <select id="admin-fascia-di-peso" aria-label="Fascia di peso" className={inputCls} value={rateForm.weight_bracket_id} onChange={(e) => setRateForm((f) => ({ ...f, weight_bracket_id: e.target.value }))}>
                   <option value="">Seleziona…</option>
                   {brackets.map((b) => (<option key={b.id} value={b.id}>{b.label}</option>))}
@@ -898,10 +898,10 @@ export default function Admin() {
               </div>
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <label htmlFor="admin-prezzo" className="text-xs text-[#78716C] block mb-1">Prezzo (€)</label>
+                  <label htmlFor="admin-prezzo" className="text-xs text-[#777777] block mb-1">Prezzo (€)</label>
                   <input id="admin-prezzo" aria-label="Prezzo (€)" type="number" step="0.01" className={inputCls} value={rateForm.price} onChange={(e) => setRateForm((f) => ({ ...f, price: e.target.value }))} data-testid="admin-rate-price" />
                 </div>
-                <button type="submit" data-testid="admin-rate-save" className="bg-[#C05A3E] text-white px-4 py-2.5 text-sm font-medium hover:bg-[#A64B32] transition-colors h-fit self-end">
+                <button type="submit" data-testid="admin-rate-save" className="bg-[#2E3192] text-white px-4 py-2.5 text-sm font-medium hover:bg-[#23266F] transition-colors h-fit self-end">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
@@ -922,9 +922,9 @@ export default function Admin() {
               </select>
             </div>
 
-            <div className="overflow-x-auto bg-white border border-[#E2DDD5]">
+            <div className="overflow-x-auto bg-white border border-[#E4E4E4]">
               <table className="w-full text-sm" data-testid="admin-rate-table">
-                <thead className="bg-[#F1EEE8] text-left">
+                <thead className="bg-[#F4F4F4] text-left">
                   <tr>
                     <th className="px-4 py-3 font-medium">Metodo</th>
                     <th className="px-4 py-3 font-medium">Regione</th>
@@ -936,7 +936,7 @@ export default function Admin() {
                 </thead>
                 <tbody>
                   {filteredRates.map((r) => (
-                    <tr key={r.id} className="border-t border-[#E2DDD5]">
+                    <tr key={r.id} className="border-t border-[#E4E4E4]">
                       <td className="px-4 py-3">{methodLabel(r.shipping_option_id)}</td>
                       <td className="px-4 py-3">{r.region}</td>
                       <td className="px-4 py-3">{r.collection}</td>
@@ -951,14 +951,14 @@ export default function Admin() {
                             <input
                               type="number" step="0.01" min="0" autoFocus
                               aria-label="Nuovo prezzo (€)"
-                              className="w-28 bg-white border border-[#E2DDD5] px-3 py-1.5 focus:outline-none focus:border-[#C05A3E] text-sm"
+                              className="w-28 bg-white border border-[#E4E4E4] px-3 py-1.5 focus:outline-none focus:border-[#2E3192] text-sm"
                               value={editingRate.price}
                               onChange={(e) => setEditingRate((x) => ({ ...x, price: e.target.value }))}
                               onKeyDown={(e) => { if (e.key === "Escape") setEditingRate(null); }}
                               data-testid={`admin-rate-edit-input-${r.id}`}
                             />
-                            <button type="submit" title="Salva" aria-label="Salva" className="p-2 hover:bg-[#EEF2EE] rounded text-[#6B7A6E]" data-testid={`admin-rate-edit-save-${r.id}`}><Check className="w-4 h-4" /></button>
-                            <button type="button" title="Annulla" aria-label="Annulla" onClick={() => setEditingRate(null)} className="p-2 hover:bg-[#F1EEE8] rounded text-[#78716C]" data-testid={`admin-rate-edit-cancel-${r.id}`}><X className="w-4 h-4" /></button>
+                            <button type="submit" title="Salva" aria-label="Salva" className="p-2 hover:bg-[#EEF2EE] rounded text-[#777777]" data-testid={`admin-rate-edit-save-${r.id}`}><Check className="w-4 h-4" /></button>
+                            <button type="button" title="Annulla" aria-label="Annulla" onClick={() => setEditingRate(null)} className="p-2 hover:bg-[#F4F4F4] rounded text-[#777777]" data-testid={`admin-rate-edit-cancel-${r.id}`}><X className="w-4 h-4" /></button>
                           </form>
                         ) : (
                           eur(r.price)
@@ -966,15 +966,15 @@ export default function Admin() {
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         {editingRate?.id !== r.id && (
-                          <button onClick={() => setEditingRate({ id: r.id, price: r.price })} title="Modifica prezzo" aria-label="Modifica prezzo" className="p-2 hover:bg-[#F1EEE8] rounded" data-testid={`admin-rate-edit-${r.id}`}><Pencil className="w-4 h-4" /></button>
+                          <button onClick={() => setEditingRate({ id: r.id, price: r.price })} title="Modifica prezzo" aria-label="Modifica prezzo" className="p-2 hover:bg-[#F4F4F4] rounded" data-testid={`admin-rate-edit-${r.id}`}><Pencil className="w-4 h-4" /></button>
                         )}
-                        <button onClick={() => deleteRate(r.id)} className="p-2 hover:bg-[#FBEAE5] rounded text-[#C05A3E]"><Trash2 className="w-4 h-4" /></button>
+                        <button onClick={() => deleteRate(r.id)} className="p-2 hover:bg-[#E9EAF7] rounded text-[#2E3192]"><Trash2 className="w-4 h-4" /></button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {filteredRates.length === 0 && <div className="p-8 text-center text-[#78716C]">Nessuna tariffa configurata.</div>}
+              {filteredRates.length === 0 && <div className="p-8 text-center text-[#777777]">Nessuna tariffa configurata.</div>}
             </div>
           </section>
         </div>
@@ -985,10 +985,10 @@ export default function Admin() {
         <div className="fixed inset-0 bg-black/50 z-[80] flex items-center justify-center p-4">
           <button type="button" aria-hidden="true" tabIndex={-1} className="absolute inset-0 cursor-default" onClick={() => setEditingBracket(null)} />
           <form onSubmit={saveBracket}
-            className="relative bg-[#F8F6F2] w-full max-w-md p-6" data-testid="admin-bracket-form">
+            className="relative bg-[#FFFFFF] w-full max-w-md p-6" data-testid="admin-bracket-form">
             <div className="flex justify-between items-center mb-5">
               <h3 className="font-serif-display text-2xl">{editingBracket === "new" ? "Nuova fascia di peso" : "Modifica fascia di peso"}</h3>
-              <button type="button" aria-label="Chiudi" onClick={() => setEditingBracket(null)} className="p-2 hover:bg-[#F1EEE8] rounded-full"><X className="w-5 h-5" /></button>
+              <button type="button" aria-label="Chiudi" onClick={() => setEditingBracket(null)} className="p-2 hover:bg-[#F4F4F4] rounded-full"><X className="w-5 h-5" /></button>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <input aria-label="Etichetta (es. 0-20 kg)" className={inputCls + " col-span-2"} placeholder="Etichetta (es. 0-20 kg)" required
@@ -1000,7 +1000,7 @@ export default function Admin() {
               <input aria-label="Ordine" className={inputCls + " col-span-2"} type="number" placeholder="Ordine"
                 value={bracketForm.order} onChange={(e) => setBracketForm((f) => ({ ...f, order: e.target.value }))} />
             </div>
-            <button type="submit" className="w-full bg-[#C05A3E] text-white py-3 text-sm font-semibold hover:bg-[#A64B32] transition-colors mt-5">
+            <button type="submit" className="w-full bg-[#2E3192] text-white py-3 text-sm font-semibold hover:bg-[#23266F] transition-colors mt-5">
               Salva fascia
             </button>
           </form>
@@ -1012,10 +1012,10 @@ export default function Admin() {
         <div className="fixed inset-0 bg-black/50 z-[80] flex items-center justify-center p-4">
           <button type="button" aria-hidden="true" tabIndex={-1} className="absolute inset-0 cursor-default" onClick={() => setEditing(null)} />
           <form onSubmit={saveProduct}
-            className="relative bg-[#F8F6F2] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6" data-testid="admin-product-form">
+            className="relative bg-[#FFFFFF] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6" data-testid="admin-product-form">
             <div className="flex justify-between items-center mb-5">
               <h3 className="font-serif-display text-2xl">{editing === "new" ? "Nuovo prodotto" : "Modifica prodotto"}</h3>
-              <button type="button" aria-label="Chiudi" onClick={() => setEditing(null)} className="p-2 hover:bg-[#F1EEE8] rounded-full"><X className="w-5 h-5" /></button>
+              <button type="button" aria-label="Chiudi" onClick={() => setEditing(null)} className="p-2 hover:bg-[#F4F4F4] rounded-full"><X className="w-5 h-5" /></button>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <input aria-label="Nome" className={inputCls + " col-span-2"} placeholder="Nome" required value={form.name} onChange={setF("name")} data-testid="pf-name" />
@@ -1034,7 +1034,7 @@ export default function Admin() {
               <input aria-label="URL immagine 3 (opzionale)" className={inputCls + " col-span-2"} placeholder="URL immagine 3 (opzionale)" value={form.image3} onChange={setF("image3")} data-testid="pf-image3" />
               <textarea aria-label="Descrizione" className={inputCls + " col-span-2"} rows={3} placeholder="Descrizione" value={form.description} onChange={setF("description")} />
             </div>
-            <button type="submit" data-testid="pf-save" className="w-full bg-[#C05A3E] text-white py-3 text-sm font-semibold hover:bg-[#A64B32] transition-colors mt-5">
+            <button type="submit" data-testid="pf-save" className="w-full bg-[#2E3192] text-white py-3 text-sm font-semibold hover:bg-[#23266F] transition-colors mt-5">
               Salva prodotto
             </button>
           </form>

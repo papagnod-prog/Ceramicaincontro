@@ -57,23 +57,23 @@ export default function Samples() {
     }
   };
 
-  const inputCls = "w-full bg-white border border-[#E2DDD5] px-3 py-2.5 focus:outline-none focus:border-[#C05A3E] text-sm";
+  const inputCls = "w-full bg-white border border-[#E4E4E4] px-3 py-2.5 focus:outline-none focus:border-[#2E3192] text-sm";
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10" data-testid="samples-page">
-      <Link to="/prodotti" className="inline-flex items-center gap-2 text-sm text-[#78716C] hover:text-[#1C1917] mb-8">
+      <Link to="/prodotti" className="inline-flex items-center gap-2 text-sm text-[#777777] hover:text-[#101213] mb-8">
         <ArrowLeft className="w-4 h-4" /> Torna al negozio
       </Link>
-      <p className="eyebrow text-[#C05A3E] mb-2">Prova prima di acquistare</p>
+      <p className="eyebrow text-[#2E3192] mb-2">Prova prima di acquistare</p>
       <h1 className="font-serif-display text-4xl font-light mb-3">Richiesta Campioni</h1>
-      <p className="text-[#57534E] mb-10 max-w-2xl">
+      <p className="text-[#4A4D50] mb-10 max-w-2xl">
         Seleziona fino a {MAX_SAMPLES} prodotti dal catalogo per ricevere a casa un campione prima
         dell'acquisto. I campioni sono gratuiti: si paga solo un contributo spese di spedizione
         forfettario di &euro; {SAMPLE_SHIPPING_FEE.toFixed(2)}.
       </p>
 
       {items.length === 0 ? (
-        <div className="bg-white border border-[#E2DDD5] p-10 text-center text-[#78716C]" data-testid="samples-empty">
+        <div className="bg-white border border-[#E4E4E4] p-10 text-center text-[#777777]" data-testid="samples-empty">
           Non hai ancora selezionato campioni. Vai su un prodotto e clicca "Richiedi campione".
         </div>
       ) : (
@@ -82,28 +82,28 @@ export default function Samples() {
             <h3 className="eyebrow mb-4">Campioni selezionati ({items.length}/{MAX_SAMPLES})</h3>
             <div className="space-y-3" data-testid="samples-list">
               {items.map((i) => (
-                <div key={i.product_id} className="flex items-center gap-3 bg-white border border-[#E2DDD5] p-3">
-                  <div className="w-14 h-14 bg-[#F1EEE8] shrink-0 overflow-hidden">
+                <div key={i.product_id} className="flex items-center gap-3 bg-white border border-[#E4E4E4] p-3">
+                  <div className="w-14 h-14 bg-[#F4F4F4] shrink-0 overflow-hidden">
                     {i.image && <img src={i.image} alt={i.name} className="w-full h-full object-cover" />}
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs text-[#C05A3E] eyebrow">{i.collection}</p>
+                    <p className="text-xs text-[#2E3192] eyebrow">{i.collection}</p>
                     <p className="font-medium text-sm">{i.name}</p>
                   </div>
                   <button onClick={() => removeSample(i.product_id)} data-testid={`remove-sample-${i.product_id}`}
-                    className="p-2 hover:bg-[#F1EEE8] rounded-full text-[#78716C]">
+                    className="p-2 hover:bg-[#F4F4F4] rounded-full text-[#777777]">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               ))}
             </div>
-            <div className="mt-4 flex justify-between text-sm bg-white border border-[#E2DDD5] p-3">
-              <span className="text-[#78716C]">Contributo spedizione</span>
+            <div className="mt-4 flex justify-between text-sm bg-white border border-[#E4E4E4] p-3">
+              <span className="text-[#777777]">Contributo spedizione</span>
               <span className="font-medium">&euro; {SAMPLE_SHIPPING_FEE.toFixed(2)}</span>
             </div>
           </div>
 
-          <form onSubmit={submit} className="bg-white border border-[#E2DDD5] p-6 space-y-3" data-testid="samples-form">
+          <form onSubmit={submit} className="bg-white border border-[#E4E4E4] p-6 space-y-3" data-testid="samples-form">
             <h3 className="eyebrow mb-2">I tuoi dati per la spedizione</h3>
             <input className={inputCls} aria-label="Nome e cognome" placeholder="Nome e cognome" required value={form.name} onChange={setF("name")} data-testid="samples-name" />
             <input className={inputCls} type="email" aria-label="Email" placeholder="Email" required value={form.email} onChange={setF("email")} data-testid="samples-email" />
@@ -117,36 +117,36 @@ export default function Samples() {
             <textarea className={inputCls} rows={3} aria-label="Note (opzionale)" placeholder="Note (opzionale)" value={form.note} onChange={setF("note")} />
 
             <div className="pt-2 space-y-2">
-              <p className="text-xs text-[#78716C] mb-1">Metodo di pagamento del contributo spese (&euro; {SAMPLE_SHIPPING_FEE.toFixed(2)})</p>
+              <p className="text-xs text-[#777777] mb-1">Metodo di pagamento del contributo spese (&euro; {SAMPLE_SHIPPING_FEE.toFixed(2)})</p>
               {cardEnabled && (
               <label
                 data-testid="sample-payment-card"
                 className={`flex items-center gap-3 border p-3 cursor-pointer transition-colors ${
-                  paymentMethod === "card" ? "border-[#C05A3E] bg-[#FBF3EF]" : "border-[#E2DDD5] bg-white hover:border-[#C0B9AE]"
+                  paymentMethod === "card" ? "border-[#2E3192] bg-[#F3F3FB]" : "border-[#E4E4E4] bg-white hover:border-[#C9CACB]"
                 }`}
               >
-                <input type="radio" name="sample-payment" checked={paymentMethod === "card"} onChange={() => setPaymentMethod("card")} className="accent-[#C05A3E]" />
-                <CreditCard className="w-4 h-4 text-[#78716C]" />
+                <input type="radio" name="sample-payment" checked={paymentMethod === "card"} onChange={() => setPaymentMethod("card")} className="accent-[#2E3192]" />
+                <CreditCard className="w-4 h-4 text-[#777777]" />
                 <span className="text-sm font-medium">Carta</span>
               </label>
               )}
               <label
                 data-testid="sample-payment-bank_transfer"
                 className={`flex items-center gap-3 border p-3 cursor-pointer transition-colors ${
-                  paymentMethod === "bank_transfer" ? "border-[#C05A3E] bg-[#FBF3EF]" : "border-[#E2DDD5] bg-white hover:border-[#C0B9AE]"
+                  paymentMethod === "bank_transfer" ? "border-[#2E3192] bg-[#F3F3FB]" : "border-[#E4E4E4] bg-white hover:border-[#C9CACB]"
                 }`}
               >
-                <input type="radio" name="sample-payment" checked={paymentMethod === "bank_transfer"} onChange={() => setPaymentMethod("bank_transfer")} className="accent-[#C05A3E]" />
-                <Landmark className="w-4 h-4 text-[#78716C]" />
+                <input type="radio" name="sample-payment" checked={paymentMethod === "bank_transfer"} onChange={() => setPaymentMethod("bank_transfer")} className="accent-[#2E3192]" />
+                <Landmark className="w-4 h-4 text-[#777777]" />
                 <span className="text-sm font-medium">Bonifico bancario</span>
               </label>
             </div>
 
             <ConsentCheckbox checked={okPrivacy} onChange={setOkPrivacy} testid="samples-privacy">
-              Ho letto l'<Link to="/privacy" className="underline text-[#A64B32]">Informativa privacy</Link>: i miei dati saranno usati per spedire i campioni.
+              Ho letto l'<Link to="/privacy" className="underline text-[#23266F]">Informativa privacy</Link>: i miei dati saranno usati per spedire i campioni.
             </ConsentCheckbox>
             <button type="submit" disabled={sending} data-testid="samples-submit"
-              className="w-full bg-[#C05A3E] text-white py-3.5 text-sm font-semibold hover:bg-[#A64B32] transition-colors disabled:opacity-60">
+              className="w-full bg-[#2E3192] text-white py-3.5 text-sm font-semibold hover:bg-[#23266F] transition-colors disabled:opacity-60">
               {sending ? "Attendere…" : paymentMethod === "card" ? "Procedi al pagamento" : "Invia richiesta campioni"}
             </button>
           </form>
