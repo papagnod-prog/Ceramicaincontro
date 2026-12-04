@@ -21,6 +21,8 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(location.state?.error || "");
   const [busy, setBusy] = useState(false);
+  const [needOtp, setNeedOtp] = useState(false);
+  const [otp, setOtp] = useState("");
   const [find, setFind] = useState({ order_number: "", email: "" });
   const [findError, setFindError] = useState("");
   const [findBusy, setFindBusy] = useState(false);
@@ -51,10 +53,16 @@ export default function Login() {
     setBusy(true);
     setError("");
     try {
-      await login(email, password);
+      await login(email, password, needOtp ? otp : undefined);
       navigate("/account");
     } catch (err) {
-      setError(formatApiErrorDetail(err.response?.data?.detail) || err.message);
+      const d = err.response?.data?.detail;
+      if (d === "OTP_REQUIRED") {
+        setNeedOtp(true);
+        setError("Inserisci il codice a 6 cifre della tua app Authenticator.");
+      } else {
+        setError(formatApiErrorDetail(d) || err.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -91,11 +99,23 @@ export default function Login() {
               <input data-testid="login-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-white border border-[#E4E4E4] px-4 py-3 focus:outline-none focus:border-[#2E3192]" />
             </div>
+            {needOtp && (
+              <div>
+                <label htmlFor="login-otp" className="eyebrow block mb-2">Codice di verifica</label>
+                <input id="login-otp" data-testid="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus
+                  value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                  className="w-full bg-white border border-[#E4E4E4] px-4 py-3 tracking-[0.3em] text-lg focus:outline-none focus:border-[#2E3192]" />
+              </div>
+            )}
             <button data-testid="login-submit" disabled={busy}
               className="w-full bg-[#101213] text-white py-3.5 text-sm font-semibold hover:bg-[#2E3192] transition-colors disabled:opacity-60">
               {busy ? "Accesso…" : "Accedi"}
             </button>
           </form>
+
+          <p className="text-sm text-right mt-3">
+            <Link to="/forgot-password" data-testid="forgot-link" className="text-[#2E3192] ci-link-underline">Password dimenticata?</Link>
+          </p>
 
           <div className="flex items-center gap-3 my-6">
             <div className="flex-1 h-px bg-[#E4E4E4]" />

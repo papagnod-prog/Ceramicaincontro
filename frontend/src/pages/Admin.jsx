@@ -5,9 +5,10 @@ import api, { eur, formatApiErrorDetail } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import {
-  LayoutGrid, Package, ClipboardList, Plus, Pencil, Trash2, X, ArrowLeft, Beaker, FileText, Truck, Search, Check, MessageSquare,
+  LayoutGrid, Package, ClipboardList, Plus, Pencil, Trash2, X, ArrowLeft, Beaker, FileText, Truck, Search, Check, MessageSquare, ShieldCheck,
 } from "lucide-react";
 import AdminChats from "@/components/admin/AdminChats";
+import AdminSecurity from "@/components/admin/AdminSecurity";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -375,6 +376,7 @@ export default function Admin() {
           ["quotes", "Preventivi", FileText],
           ["shipping", "Spedizioni", Truck],
           ["chats", "Chat Glaze", MessageSquare],
+          ["security", "Sicurezza", ShieldCheck],
         ].map(([k, label, Icon]) => (
           <button
             key={k}
@@ -390,6 +392,7 @@ export default function Admin() {
       </div>
 
       {tab === "chats" && <AdminChats initialChatId={linkedChat} />}
+      {tab === "security" && <AdminSecurity />}
 
       {/* Dashboard */}
       {tab === "dashboard" && aiUse && (

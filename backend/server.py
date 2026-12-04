@@ -20,6 +20,8 @@ import stripe
 import httpx
 import re
 import ipaddress
+import hashlib
+import security as sec
 from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -618,7 +620,12 @@ async def _safe_send(to: str, subject: str, html: str, attachments: Optional[lis
     except Exception as e:
         logger.error(f"Email non inviata a {to}: {e}")
 
-app = FastAPI(title="Ceramica Incontro Shop API")
+# Documentazione automatica (/docs, /redoc, /openapi.json): spenta in produzione.
+_DOCS_ON = os.environ.get("ENABLE_DOCS") == "1"
+app = FastAPI(title="Ceramica Incontro Shop API",
+              docs_url="/docs" if _DOCS_ON else None,
+              redoc_url="/redoc" if _DOCS_ON else None,
+              openapi_url="/openapi.json" if _DOCS_ON else None)
 api_router = APIRouter(prefix="/api")
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -627,6 +634,18 @@ logger = logging.getLogger("ceramica")
 
 def now_utc():
     return datetime.now(timezone.utc)
+
+
+async def _security_notify(title: str, rows: list):
+    """Avviso di sicurezza: email a contatto@ceramicaincontro.it con tabella dei dati."""
+    await _safe_send(ADMIN_NOTIFY_EMAIL, "[Sicurezza] " + title, _admin_notify_email_html(title, rows))
+
+
+def limit(kind: str, max_hits: int, window_min: int):
+    """Limite di richieste per IP su una rotta: Depends(limit("nome", massimo, minuti))."""
+    async def _dep(request: Request):
+        await sec.rate_limit(db, request, kind, max_hits, window_min, notify=_security_notify)
+    return Depends(_dep)
 
 
 MAX_SAMPLE_ITEMS = 3
@@ -798,7 +817,7 @@ TERMS_VERSION = "2026-10-21"
 
 def _consent_record(request: Request, kinds: List[str]) -> dict:
     """Prova di accettazione (GDPR art. 7): data/ora, versione testi, IP troncato."""
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "") or "").split(",")[0].strip()
+    ip = sec.client_ip(request)
     if ":" in ip:
         ip = ":".join(ip.split(":")[:3]) + "::"
     elif ip.count(".") == 3:
@@ -814,14 +833,28 @@ def _require(flag: bool, msg: str):
 
 class RegisterInput(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=6)
-    name: str
+    password: str = Field(min_length=10, max_length=128)
+    name: str = Field(min_length=1, max_length=120)
     accept_privacy: bool = False
 
 
 class LoginInput(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=128)
+    otp: Optional[str] = Field(default=None, max_length=12)  # codice a 6 cifre, solo se l'admin ha il 2FA attivo
+
+
+class ForgotInput(BaseModel):
+    email: EmailStr
+
+
+class ResetInput(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=10, max_length=128)
+
+
+class OtpInput(BaseModel):
+    code: str = Field(max_length=12)
 
 
 class SessionInput(BaseModel):
@@ -834,24 +867,24 @@ class CartItem(BaseModel):
 
 
 class QuoteInput(BaseModel):
-    items: List[CartItem]
+    items: List[CartItem] = Field(max_length=100)
     shipping_option_id: str
     region: Optional[str] = None
 
 
 class CustomerInfo(BaseModel):
     email: EmailStr
-    name: str
-    phone: Optional[str] = ""
+    name: str = Field(max_length=120)
+    phone: Optional[str] = Field(default="", max_length=40)
 
 
 class ShippingAddress(BaseModel):
-    line1: str
-    city: str
-    postal_code: str
-    province: str = ""
-    region: str = ""
-    country: str = "IT"
+    line1: str = Field(max_length=200)
+    city: str = Field(max_length=100)
+    postal_code: str = Field(max_length=12)
+    province: str = Field(default="", max_length=60)
+    region: str = Field(default="", max_length=60)
+    country: str = Field(default="IT", max_length=3)
 
 
 class BillingInfo(BaseModel):
@@ -864,7 +897,7 @@ class BillingInfo(BaseModel):
 
 
 class CheckoutInput(BaseModel):
-    items: List[CartItem]
+    items: List[CartItem] = Field(min_length=1, max_length=100)
     shipping_option_id: str
     customer: CustomerInfo
     shipping_address: ShippingAddress
@@ -906,7 +939,7 @@ class SampleRequestInput(BaseModel):
     items: List[SampleItem] = Field(min_length=1, max_length=MAX_SAMPLE_ITEMS)
     customer: CustomerInfo
     shipping_address: ShippingAddress
-    note: Optional[str] = ""
+    note: Optional[str] = Field(default="", max_length=1000)
     payment_method: str = "card"
     origin_url: str = ""
     accept_privacy: bool = False
@@ -918,17 +951,17 @@ class SampleStatusInput(BaseModel):
 
 
 class QuoteRequestInput(BaseModel):
-    name: str
+    name: str = Field(max_length=120)
     email: EmailStr
-    phone: str = ""
-    company: str = ""
-    profession: str
-    city: str = ""
-    project_type: str
-    estimated_sqm: Optional[float] = Field(default=None, ge=0)
-    budget_range: Optional[str] = ""
-    message: str = ""
-    product_ids: List[str] = []
+    phone: str = Field(default="", max_length=40)
+    company: str = Field(default="", max_length=150)
+    profession: str = Field(max_length=100)
+    city: str = Field(default="", max_length=100)
+    project_type: str = Field(max_length=100)
+    estimated_sqm: Optional[float] = Field(default=None, ge=0, le=1_000_000)
+    budget_range: Optional[str] = Field(default="", max_length=60)
+    message: str = Field(default="", max_length=3000)
+    product_ids: List[str] = Field(default=[], max_length=50)
     accept_privacy: bool = False
 
 
@@ -952,10 +985,24 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(user_id: str, email: str) -> str:
-    payload = {"sub": user_id, "email": email, "type": "access",
-               "exp": now_utc() + timedelta(days=7)}
+ADMIN_TOKEN_HOURS = 8        # l'accesso dell'amministratore dura 8 ore
+CUSTOMER_TOKEN_HOURS = 24 * 7
+
+
+def token_hours(role: str) -> int:
+    return ADMIN_TOKEN_HOURS if role == "admin" else CUSTOMER_TOKEN_HOURS
+
+
+def create_access_token(user_id: str, email: str, role: str = "customer") -> str:
+    t = now_utc()
+    payload = {"sub": user_id, "email": email, "type": "access", "iat": int(t.timestamp()),
+               "exp": t + timedelta(hours=token_hours(role))}
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+# Hash finto: il login lo confronta quando l'email non esiste, così i tempi di risposta
+# non rivelano quali email sono registrate.
+_DUMMY_HASH = hash_password("password-finta-per-tempi-costanti")
 
 
 def set_auth_cookie(response: Response, name: str, value: str, max_age: int):
@@ -982,6 +1029,10 @@ async def resolve_user(request: Request) -> Optional[dict]:
                 payload = jwt.decode(candidate, JWT_SECRET, algorithms=[JWT_ALGORITHM])
                 if payload.get("type") == "access":
                     user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0})
+                    # Dopo un cambio/reset password i token emessi prima non valgono più.
+                    pca = (user or {}).get("password_changed_at")
+                    if user and pca and int(payload.get("iat", 0)) < int(datetime.fromisoformat(pca).timestamp()):
+                        user = None
                     if user:
                         request.state.auth_via = "password"
                         return user
@@ -1029,7 +1080,7 @@ async def require_admin(request: Request) -> dict:
 # ---------------------------------------------------------------------------
 # Auth routes
 # ---------------------------------------------------------------------------
-@api_router.post("/auth/register")
+@api_router.post("/auth/register", dependencies=[limit("register", 5, 60)])
 async def register(data: RegisterInput, response: Response, request: Request):
     _require(data.accept_privacy, "Per registrarti devi confermare di aver letto l'informativa privacy.")
     email = data.email.lower()
@@ -1041,33 +1092,148 @@ async def register(data: RegisterInput, response: Response, request: Request):
             "consents": _consent_record(request, ["privacy"])}
     await db.users.insert_one(user)
     token = create_access_token(user["id"], email)
-    set_auth_cookie(response, "access_token", token, 604800)
+    set_auth_cookie(response, "access_token", token, token_hours("customer") * 3600)
     return {"user": public_user(user), "token": token}
 
 
 @api_router.post("/auth/login")
 async def login(data: LoginInput, response: Response, request: Request):
     email = data.email.lower()
-    ident = f"{request.client.host}:{email}"
-    attempt = await db.login_attempts.find_one({"identifier": ident})
-    if attempt and attempt.get("count", 0) >= 5:
-        locked_until = attempt.get("locked_until")
-        if locked_until and datetime.fromisoformat(locked_until) > now_utc():
-            raise HTTPException(429, "Troppi tentativi. Riprova tra 15 minuti.")
+    ip = sec.client_ip(request)
     user = await db.users.find_one({"email": email})
-    if not user or not user.get("password_hash") or not verify_password(data.password, user["password_hash"]):
-        await db.login_attempts.update_one(
-            {"identifier": ident},
-            {"$inc": {"count": 1}, "$set": {"locked_until": (now_utc() + timedelta(minutes=15)).isoformat()}},
-            upsert=True)
+    known = (user or {}).get("known_ips", [])
+    await sec.login_guard(db, request, email, known, _security_notify)
+    if user and user.get("password_hash"):
+        ok = verify_password(data.password, user["password_hash"])
+    else:
+        verify_password(data.password, _DUMMY_HASH)  # tempi di risposta uguali
+        ok = False
+    if not ok:
+        await sec.login_failed(db, request, email, "password", _security_notify)
         raise HTTPException(401, "Email o password non validi")
-    await db.login_attempts.delete_one({"identifier": ident})
-    token = create_access_token(user["id"], email)
-    set_auth_cookie(response, "access_token", token, 604800)
+    role = user.get("role", "customer")
+    if role == "admin" and user.get("totp_enabled"):
+        if not data.otp:
+            raise HTTPException(401, "OTP_REQUIRED")
+        if not sec.totp_verify(user.get("totp_secret", ""), data.otp):
+            await sec.login_failed(db, request, email, "otp", _security_notify)
+            raise HTTPException(401, "Codice di verifica non valido")
+    if role == "admin" and ip not in known:
+        await sec.security_event(db, "admin_login_new_ip", {"email": email, "ip": ip}, notify=_security_notify,
+                                 title="Accesso amministratore da un indirizzo IP nuovo",
+                                 throttle_min=1, throttle_key=ip)
+    await db.users.update_one({"id": user["id"]},
+                              {"$set": {"known_ips": ([ip] + [i for i in known if i != ip])[:10],
+                                        "last_login_at": now_utc().isoformat()}})
+    await db.login_fail.delete_many({"email": email})
+    token = create_access_token(user["id"], email, role)
+    set_auth_cookie(response, "access_token", token, token_hours(role) * 3600)
     return {"user": public_user(user), "token": token}
 
 
-@api_router.post("/auth/session")
+RESET_MINUTES = 30
+RESET_GENERIC = "Se l'indirizzo è registrato, ti abbiamo inviato un'email con le istruzioni per scegliere una nuova password."
+
+
+@api_router.post("/auth/forgot")
+async def forgot_password(data: ForgotInput, request: Request):
+    """Recupero password: la risposta è sempre la stessa, esista o no l'account."""
+    await sec.rate_limit(db, request, "forgot_ip", 5, 60, notify=_security_notify)
+    email = data.email.lower()
+    await sec.rate_limit(db, request, "forgot_email", 3, 60, key=email, notify=_security_notify)
+    user = await db.users.find_one({"email": email}, {"_id": 0})
+    if user and user.get("password_hash"):
+        raw, hashed = sec.new_reset_token()
+        await db.password_resets.delete_many({"user_id": user["id"]})
+        await db.password_resets.insert_one({
+            "user_id": user["id"], "token_hash": hashed,
+            "expires_at": now_utc() + timedelta(minutes=RESET_MINUTES), "created_at": now_utc()})
+        link = f"{STORE_URL}/reset-password?token={raw}"
+        inner = (f'<h1 style="font-size:20px;color:#1C1917;margin:0 0 12px">Scegli una nuova password</h1>'
+                 f'<p style="font-size:14px;color:#44403C">Abbiamo ricevuto una richiesta di recupero password per '
+                 f'{escape(email)}. Il link vale {RESET_MINUTES} minuti e si può usare una sola volta.</p>'
+                 f'<p><a href="{escape(link)}" style="background:#2E3192;color:#fff;text-decoration:none;'
+                 f'padding:12px 24px;font-size:14px;display:inline-block">Scegli una nuova password</a></p>'
+                 f'<p style="font-size:12px;color:#78716C">Se non l\'hai richiesto tu, ignora questa email: '
+                 f'la tua password non cambia.</p>')
+        await _safe_send(email, "Recupero password — Ceramica Incontro", _brand_wrap(inner))
+        if user.get("role") == "admin":
+            await sec.security_event(db, "admin_reset_requested", {"email": email, "ip": sec.client_ip(request)},
+                                     notify=_security_notify,
+                                     title="Richiesto il recupero password dell'amministratore",
+                                     throttle_min=5, throttle_key=email)
+    return {"ok": True, "message": RESET_GENERIC}
+
+
+@api_router.post("/auth/reset", dependencies=[limit("reset", 10, 60)])
+async def reset_password(data: ResetInput, request: Request):
+    bad = HTTPException(400, "Il link non è valido o è scaduto. Richiedine uno nuovo.")
+    rec = await db.password_resets.find_one({"token_hash": sec.hash_reset_token(data.token)})
+    if not rec:
+        raise bad
+    exp = rec["expires_at"]
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if exp < now_utc():
+        raise bad
+    user = await db.users.find_one({"id": rec["user_id"]}, {"_id": 0})
+    if not user:
+        raise bad
+    await db.users.update_one({"id": user["id"]}, {"$set": {
+        "password_hash": hash_password(data.password), "password_changed_at": now_utc().isoformat()}})
+    await db.password_resets.delete_many({"user_id": user["id"]})
+    await db.user_sessions.delete_many({"user_id": user["id"]})
+    await db.login_fail.delete_many({"email": user["email"]})
+    await _safe_send(user["email"], "La tua password è stata cambiata — Ceramica Incontro", _brand_wrap(
+        '<h1 style="font-size:20px;color:#1C1917;margin:0 0 12px">Password cambiata</h1>'
+        '<p style="font-size:14px;color:#44403C">La password del tuo account è stata appena cambiata. '
+        f'Se non sei stato tu, scrivici subito a {escape(PUBLIC_CONTACT_EMAIL)}.</p>'))
+    if user.get("role") == "admin":
+        await sec.security_event(db, "admin_password_reset", {"email": user["email"], "ip": sec.client_ip(request)},
+                                 notify=_security_notify, title="La password dell'amministratore è stata cambiata",
+                                 throttle_min=1, throttle_key=user["email"])
+    return {"ok": True}
+
+
+# --- Autenticazione a due fattori (solo amministratori) ---------------------
+@api_router.get("/auth/2fa/status")
+async def totp_status(admin: dict = Depends(require_admin)):
+    return {"enabled": bool(admin.get("totp_enabled"))}
+
+
+@api_router.post("/auth/2fa/setup")
+async def totp_setup(admin: dict = Depends(require_admin)):
+    if admin.get("totp_enabled"):
+        raise HTTPException(400, "Il 2FA è già attivo.")
+    secret = sec.new_totp_secret()
+    await db.users.update_one({"id": admin["id"]}, {"$set": {"totp_pending_secret": secret}})
+    return {"secret": secret, "uri": sec.totp_uri(secret, admin["email"])}
+
+
+@api_router.post("/auth/2fa/enable")
+async def totp_enable(data: OtpInput, request: Request, admin: dict = Depends(require_admin)):
+    secret = admin.get("totp_pending_secret")
+    if not secret or not sec.totp_verify(secret, data.code):
+        raise HTTPException(400, "Codice non valido. Controlla l'ora del telefono e riprova.")
+    await db.users.update_one({"id": admin["id"]}, {"$set": {"totp_secret": secret, "totp_enabled": True},
+                                                    "$unset": {"totp_pending_secret": ""}})
+    await sec.security_event(db, "admin_2fa_enabled", {"email": admin["email"], "ip": sec.client_ip(request)},
+                             notify=_security_notify, title="Attivato il 2FA dell'amministratore", throttle_min=1)
+    return {"enabled": True}
+
+
+@api_router.post("/auth/2fa/disable")
+async def totp_disable(data: OtpInput, request: Request, admin: dict = Depends(require_admin)):
+    if not admin.get("totp_enabled") or not sec.totp_verify(admin.get("totp_secret", ""), data.code):
+        raise HTTPException(400, "Codice non valido.")
+    await db.users.update_one({"id": admin["id"]}, {"$set": {"totp_enabled": False},
+                                                    "$unset": {"totp_secret": ""}})
+    await sec.security_event(db, "admin_2fa_disabled", {"email": admin["email"], "ip": sec.client_ip(request)},
+                             notify=_security_notify, title="Disattivato il 2FA dell'amministratore", throttle_min=1)
+    return {"enabled": False}
+
+
+@api_router.post("/auth/session", dependencies=[limit("gsession", 20, 10)])
 async def google_session(data: SessionInput, response: Response):
     async with httpx.AsyncClient() as http:
         r = await http.get(EMERGENT_SESSION_URL, headers={"X-Session-ID": data.session_id})
@@ -1149,7 +1315,7 @@ async def list_products(collection: Optional[str] = None, finish: Optional[str] 
     if format and format != "all":
         q["format"] = format
     if search:
-        q["name"] = {"$regex": search, "$options": "i"}
+        q["name"] = {"$regex": re.escape(search[:60]), "$options": "i"}
     # "In evidenza" non esiste più: sort=featured (vecchi link) e valori sconosciuti -> nome A-Z.
     sort_map = {"price_asc": [("price", 1)], "price_desc": [("price", -1)], "name": [("name", 1)]}
     cursor = db.products.find(q, {"_id": 0}).sort(sort_map.get(sort, sort_map["name"]))
@@ -1285,7 +1451,7 @@ async def _quote_shipping(shipping_option_id: str, region: Optional[str],
     return result
 
 
-@api_router.post("/shipping/quote")
+@api_router.post("/shipping/quote", dependencies=[limit("shipquote", 60, 10)])
 async def shipping_quote(data: QuoteInput):
     subtotal, weight, lines = await _price_cart(data.items)
     quote = await _quote_shipping(data.shipping_option_id, data.region, subtotal, weight, lines)
@@ -1408,7 +1574,7 @@ async def admin_set_payment_settings(data: PaymentSettingsInput, admin: dict = D
 # ---------------------------------------------------------------------------
 # Checkout / Payments
 # ---------------------------------------------------------------------------
-@api_router.post("/checkout")
+@api_router.post("/checkout", dependencies=[limit("checkout", 10, 60)])
 async def create_checkout(data: CheckoutInput, request: Request):
     _require(data.accept_terms, "Per procedere devi accettare le Condizioni di vendita e confermare di aver letto l'informativa privacy.")
     _require(data.accept_withdrawal_info, "Per procedere devi confermare di aver letto l'informativa sul diritto di recesso.")
@@ -1697,7 +1863,7 @@ async def payments_config():
     return {"card_enabled": STRIPE_ENABLED, "bank_transfer_enabled": True}
 
 
-@api_router.get("/payments/status/{session_id}")
+@api_router.get("/payments/status/{session_id}", dependencies=[limit("paystatus", 120, 10)])
 async def payment_status(session_id: str):
     record = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
     if not record:
@@ -1790,7 +1956,7 @@ async def order_lookup(data: OrderLookupInput, request: Request):
     return {"order_number": o["order_number"]}
 
 
-@api_router.get("/track/{order_number}")
+@api_router.get("/track/{order_number}", dependencies=[limit("track", 60, 60)])
 async def track_order(order_number: str):
     """Public, no-login order status lookup — the link sent by email to the customer
     for every status change. Only exposes what the customer needs to see, not full
@@ -1805,7 +1971,7 @@ async def track_order(order_number: str):
         "tracking": o.get("tracking", ""),
         "created_at": o.get("created_at"),
         "updated_at": o.get("updated_at"),
-        "customer_name": o.get("customer", {}).get("name", ""),
+        "customer_name": " ".join((w[0] + ".") for w in str(o.get("customer", {}).get("name", "")).split()[:3]),
         "shipping_option": o.get("shipping_option", {}).get("name", ""),
         "total": o.get("total", 0),
         "items": [
@@ -2016,7 +2182,7 @@ class WithdrawalInput(WithdrawalLookupInput):
 
 
 async def _withdrawal_rate_limit(request: Request):
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "") or "").split(",")[0].strip()
+    ip = sec.client_ip(request)
     since = now_utc() - timedelta(hours=1)
     if await db.withdrawal_rl.count_documents({"ip": ip, "at": {"$gte": since}}) >= WITHDRAWAL_RL_MAX:
         raise HTTPException(429, "Troppi tentativi. Riprova tra un'ora oppure scrivici a " + PUBLIC_CONTACT_EMAIL + ".")
@@ -2159,7 +2325,7 @@ async def create_withdrawal(data: WithdrawalInput, request: Request):
 SAMPLE_STATUS_OPTS = ["requested", "preparing", "shipped", "delivered"]
 
 
-@api_router.post("/samples/request")
+@api_router.post("/samples/request", dependencies=[limit("samples", 10, 60)])
 async def request_samples(data: SampleRequestInput, request: Request):
     _require(data.accept_privacy, "Per richiedere i campioni devi confermare di aver letto l'informativa privacy.")
     seen = set()
@@ -2279,7 +2445,7 @@ async def update_sample_status(request_id: str, data: SampleStatusInput, admin: 
 QUOTE_STATUS_OPTS = ["new", "in_review", "quoted", "won", "lost"]
 
 
-@api_router.post("/quotes/request")
+@api_router.post("/quotes/request", dependencies=[limit("quotes", 10, 60)])
 async def request_quote(data: QuoteRequestInput, request: Request):
     _require(data.accept_privacy, "Per inviare la richiesta devi confermare di aver letto l'informativa privacy.")
     products = []
@@ -2325,21 +2491,12 @@ class ContactInput(BaseModel):
     website: str = ""  # trappola antispam: i visitatori veri la lasciano vuota
 
 
-CONTACT_RL_MAX = 5  # messaggi per ora e per indirizzo IP
-
-
-@api_router.post("/contact")
+@api_router.post("/contact", dependencies=[limit("contact", 5, 60)])
 async def contact_form(data: ContactInput, request: Request):
     """Modulo "Contattaci" della pagina Contatti del sito aziendale."""
     _require(data.accept_privacy, "Per inviare il messaggio devi acconsentire al trattamento dei dati.")
     if data.website.strip():  # robot: finge di aver inviato, senza mandare nulla
         return {"ok": True}
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "") or "").split(",")[0].strip()
-    since = now_utc() - timedelta(hours=1)
-    if await db.contact_rl.count_documents({"ip": ip, "at": {"$gte": since}}) >= CONTACT_RL_MAX:
-        raise HTTPException(429, "Troppi messaggi ravvicinati. Riprova tra un'ora oppure scrivici a " + PUBLIC_CONTACT_EMAIL + ".")
-    await db.contact_rl.insert_one({"ip": ip, "at": now_utc()})
-
     doc = {"id": str(uuid.uuid4()), "name": data.name.strip(), "email": data.email,
            "message": data.message.strip(), "consents": _consent_record(request, ["privacy"]),
            "created_at": now_utc().isoformat()}
@@ -2448,16 +2605,22 @@ SEED_IMAGES = {
 
 
 async def seed_admin():
+    """Crea l'amministratore se manca. NON riscrive più la password a ogni avvio (altrimenti il
+    recupero password verrebbe annullato al deploy successivo). ADMIN_PASSWORD serve solo la
+    prima volta: dopo si può togliere da Render."""
     admin_email = os.environ["ADMIN_EMAIL"].lower()
-    admin_password = os.environ["ADMIN_PASSWORD"]
+    admin_password = os.environ.get("ADMIN_PASSWORD", "")
     existing = await db.users.find_one({"email": admin_email})
     if existing is None:
+        if not admin_password:
+            logger.warning("Nessun account admin e ADMIN_PASSWORD assente: admin non creato.")
+            return
         await db.users.insert_one({"id": str(uuid.uuid4()), "email": admin_email, "name": "Ceramica Incontro",
                                    "password_hash": hash_password(admin_password), "role": "admin",
                                    "picture": "", "auth_provider": "password", "created_at": now_utc().isoformat()})
     else:
         updates = {"role": "admin"}
-        if not existing.get("password_hash") or not verify_password(admin_password, existing["password_hash"]):
+        if not existing.get("password_hash") and admin_password:
             updates["password_hash"] = hash_password(admin_password)
         await db.users.update_one({"email": admin_email}, {"$set": updates})
 
@@ -2510,6 +2673,8 @@ async def autofill_product_attributes() -> int:
 
 @app.on_event("startup")
 async def startup():
+    await sec.ensure_indexes(db)
+    asyncio.create_task(sec.digest_loop(db, _security_notify))
     await db.users.create_index("email", unique=True)
     await db.products.create_index("collection")
     await db.orders.create_index("user_id")
@@ -2555,12 +2720,34 @@ _assistant.register(api_router, {
 
 app.include_router(api_router)
 
+async def _on_server_error(path: str, kind: str):
+    await sec.security_event(db, "server_error", {"percorso": path, "errore": kind})
+    n = await db.security_events.count_documents(
+        {"kind": "server_error", "at": {"$gte": now_utc() - timedelta(minutes=1)}})
+    if n >= 5:
+        await sec.security_event(db, "server_error_burst", {"errori_ultimo_minuto": n, "ultimo_percorso": path},
+                                 notify=_security_notify, title="Molti errori 500 in un minuto",
+                                 throttle_min=30, throttle_key="burst")
+
+
+app.add_middleware(sec.SecurityMiddleware, on_error=_on_server_error)
+
+# CORS: solo il nostro sito. Se CORS_ORIGINS manca o contiene "*" si usa l'elenco sicuro
+# (con "*" e cookie, qualunque sito potrebbe chiamare l'API a nome dell'utente).
+_cors_default = [SITE_ROOT]
+if "://www." not in SITE_ROOT:
+    _cors_default.append(SITE_ROOT.replace("://", "://www.", 1))
+_cors_env = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+if not _cors_env or "*" in _cors_env:
+    if "*" in _cors_env:
+        logger.warning("CORS_ORIGINS contiene '*': ignorato, uso %s", _cors_default)
+    _cors_env = _cors_default
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_cors_env,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "Accept"],
 )
 
 

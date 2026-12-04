@@ -5,6 +5,15 @@
 DirectoryIndex index.html index.php
 ErrorDocument 404 /store/app.html
 
+# ===== Sicurezza (v1.3.0) =====
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
@@ -22,11 +31,21 @@ RewriteRule ^(en/)?(index\.php/)?(delivery|spedizioni)/?$ /store/prodotti [R=301
 RewriteRule ^(en/)?(index\.php/)?cersaie-2022/?$ / [R=301,L]
 RewriteRule ^(en/)?(index\.php/)?cookie-policy/?$ /store/cookie [R=301,L]
 
+# 1b) Blocchi di sicurezza WordPress (nessun uso legittimo: solo scansioni e attacchi)
+RewriteRule ^xmlrpc\.php$ - [F,L]
+RewriteRule ^(readme\.html|license\.txt|wp-config\.php.*|wp-config-sample\.php)$ - [F,L]
+RewriteRule ^wp-content/(debug\.log|uploads/.*\.php)$ - [F,L]
+RewriteRule ^wp-json/wp/v2/users - [F,L]
+RewriteCond %{QUERY_STRING} (^|&)author=\d+ [NC]
+RewriteRule ^ - [F,L]
+RewriteCond %{QUERY_STRING} rest_route=/?wp/v2/users [NC]
+RewriteRule ^ - [F,L]
+
 # 2) Parti di WordPress che devono continuare a funzionare
 RewriteRule ^wp-json(/.*)?$ index.php [L]
 RewriteCond %{QUERY_STRING} (^|&)rest_route= [NC]
 RewriteRule ^$ index.php [L]
-RewriteRule ^(wp-admin|wp-content|wp-includes|wp-login\.php|wp-cron\.php|xmlrpc\.php|index\.php|store)(/|$) - [L]
+RewriteRule ^(wp-admin|wp-content|wp-includes|wp-login\.php|wp-cron\.php|index\.php|store)(/|$) - [L]
 
 # 3) File e cartelle reali (robots.txt, sitemap.xml, immagini…)
 RewriteCond %{REQUEST_FILENAME} -f [OR]

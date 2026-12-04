@@ -57,7 +57,7 @@ export default function Register() {
             </div>
             <div>
               <label htmlFor="reg-password" className="eyebrow block mb-2">Password</label>
-              <input id="reg-password" data-testid="register-password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
+              <input id="reg-password" data-testid="register-password" type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-white border border-[#E4E4E4] px-4 py-3 focus:outline-none focus:border-[#2E3192]" />
             </div>
             <ConsentCheckbox checked={okPrivacy} onChange={setOkPrivacy} testid="register-privacy">
