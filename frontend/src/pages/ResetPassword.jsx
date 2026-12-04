@@ -64,7 +64,7 @@ export default function ResetPassword() {
                 {busy ? "Salvataggio…" : "Salva la password"}
               </button>
             </form>
-            <p className="text-xs text-[#777777] mt-4">Il link vale 30 minuti e si usa una sola volta.</p>
+            <p className="text-xs text-[#777777] mt-4">Il link ha una scadenza e si usa una sola volta.</p>
           </>
         )}
       </div>

@@ -113,3 +113,48 @@ async def test_docs_hidden_and_cors(c):
 async def test_search_regex_safe(c):
     r = await c.get("/api/products", params={"search": "(((a+)+)+)+$[" })
     assert r.status_code in (200,)
+
+
+async def _login(c, email, pw):
+    r = await c.post("/api/auth/login", json={"email": email, "password": pw})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['token']}"}
+
+async def test_staff_levels(c):
+    import re
+    sup = await _login(c, "admin@t.it", "Admin-pass-123")
+    assert (await c.get("/api/auth/me", headers=sup)).json()["level"] == "super"
+    for em, lv in (("gestore@t.it", "manager"), ("amm@t.it", "admin")):
+        r = await c.post("/api/admin/users", headers=sup, json={"email": em, "name": "Tizio", "level": lv})
+        assert r.status_code == 200, r.text
+    invites = [m for m in sent if "accesso al pannello" in m[1]]
+    assert len(invites) == 2
+    tok = re.search(r"token=([\w\-]+)", invites[0][2]).group(1)
+    assert (await c.post("/api/auth/reset", json={"token": tok, "password": "Password-gestore-1"})).status_code == 200
+    mgr = await _login(c, "gestore@t.it", "Password-gestore-1")
+    assert (await c.get("/api/admin/orders", headers=mgr)).status_code == 200      # gestore: ordini sì
+    assert (await c.get("/api/admin/shipping/rates", headers=mgr)).status_code == 403  # spedizioni no
+    assert (await c.get("/api/admin/users", headers=mgr)).status_code == 403          # utenti no
+    # livello di chi non ha ancora la password: non può entrare
+    assert (await c.post("/api/auth/login", json={"email": "amm@t.it", "password": "qualsiasi-cosa"})).status_code == 401
+    # super: lista, cambio livello, rimozione
+    rows = (await c.get("/api/admin/users", headers=sup)).json()
+    assert [r["level"] for r in rows][0] == "super" and len(rows) == 3
+    uid = next(r["id"] for r in rows if r["email"] == "gestore@t.it")
+    assert (await c.patch(f"/api/admin/users/{uid}", headers=sup, json={"level": "admin"})).status_code == 200
+    assert (await c.get("/api/admin/shipping/rates", headers=mgr)).status_code == 200
+    assert (await c.delete(f"/api/admin/users/{uid}", headers=sup)).status_code == 200
+    assert (await c.get("/api/admin/orders", headers=mgr)).status_code == 401
+    sid = next(r["id"] for r in rows if r["level"] == "super")
+    assert (await c.delete(f"/api/admin/users/{sid}", headers=sup)).status_code == 400
+
+async def test_old_admin_becomes_plain_admin(c, monkeypatch):
+    # vecchio admin con email finta (senza livello) + nuovo ADMIN_EMAIL reale
+    await server.db.users.update_one({"email": "admin@t.it"}, {"$unset": {"level": ""}})
+    monkeypatch.setenv("ADMIN_EMAIL", "vero@t.it")
+    await server.seed_admin()
+    old = await _login(c, "admin@t.it", "Admin-pass-123")
+    assert (await c.get("/api/auth/me", headers=old)).json()["level"] == "admin"
+    assert (await c.get("/api/admin/users", headers=old)).status_code == 403
+    new = await _login(c, "vero@t.it", "Admin-pass-123")
+    assert (await c.get("/api/admin/users", headers=new)).status_code == 200

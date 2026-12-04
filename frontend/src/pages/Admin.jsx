@@ -5,10 +5,11 @@ import api, { eur, formatApiErrorDetail } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import {
-  LayoutGrid, Package, ClipboardList, Plus, Pencil, Trash2, X, ArrowLeft, Beaker, FileText, Truck, Search, Check, MessageSquare, ShieldCheck,
+  LayoutGrid, Package, ClipboardList, Plus, Pencil, Trash2, X, ArrowLeft, Beaker, FileText, Truck, Search, Check, MessageSquare, ShieldCheck, Users,
 } from "lucide-react";
 import AdminChats from "@/components/admin/AdminChats";
 import AdminSecurity from "@/components/admin/AdminSecurity";
+import AdminUsers from "@/components/admin/AdminUsers";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -128,7 +129,7 @@ export default function Admin() {
     api.get("/admin/payment-settings").then(({ data }) => setPaymentSettings(data)).catch(() => {});
   };
   useEffect(() => {
-    if (user?.role === "admin") { loadAll(); loadShipping(); }
+    if (user?.role === "admin") { loadAll(); if (user.level !== "manager") loadShipping(); }
   }, [user]);
 
   // Ricerca per nome/codice e filtro collezione, combinabili.
@@ -376,8 +377,12 @@ export default function Admin() {
           ["quotes", "Preventivi", FileText],
           ["shipping", "Spedizioni", Truck],
           ["chats", "Chat Glaze", MessageSquare],
+          ["users", "Utenti", Users],
           ["security", "Sicurezza", ShieldCheck],
-        ].map(([k, label, Icon]) => (
+        ].filter(([k]) => (
+          k === "users" ? user.level === "super"
+            : (k === "products" || k === "shipping") ? user.level !== "manager" : true
+        )).map(([k, label, Icon]) => (
           <button
             key={k}
             data-testid={`admin-tab-${k}`}
@@ -393,6 +398,7 @@ export default function Admin() {
 
       {tab === "chats" && <AdminChats initialChatId={linkedChat} />}
       {tab === "security" && <AdminSecurity />}
+      {tab === "users" && user.level === "super" && <AdminUsers />}
 
       {/* Dashboard */}
       {tab === "dashboard" && aiUse && (

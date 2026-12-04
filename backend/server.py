@@ -1010,9 +1010,24 @@ def set_auth_cookie(response: Response, name: str, value: str, max_age: int):
                         samesite="none", max_age=max_age, path="/")
 
 
+STAFF_LEVELS = ("super", "admin", "manager")
+LEVEL_LABEL = {"super": "Super amministratore", "admin": "Amministratore", "manager": "Gestore"}
+
+
+def staff_level(user: dict) -> str:
+    """Livello di chi lavora nel pannello. Gli account admin senza livello (creati prima della v1.4.0)
+    valgono "admin": solo l'indirizzo ADMIN_EMAIL diventa "super" (vedi seed_admin)."""
+    if user.get("role") != "admin":
+        return ""
+    return user.get("level") if user.get("level") in STAFF_LEVELS else "admin"
+
+
 def public_user(user: dict) -> dict:
-    return {"id": user["id"], "email": user["email"], "name": user.get("name", ""),
-            "role": user.get("role", "customer"), "picture": user.get("picture", "")}
+    d = {"id": user["id"], "email": user["email"], "name": user.get("name", ""),
+         "role": user.get("role", "customer"), "picture": user.get("picture", "")}
+    if d["role"] == "admin":
+        d["level"] = staff_level(user)
+    return d
 
 
 async def resolve_user(request: Request) -> Optional[dict]:
@@ -1074,6 +1089,22 @@ async def require_admin(request: Request) -> dict:
         raise HTTPException(403, "Accesso riservato agli amministratori")
     if getattr(request.state, "auth_via", "") != "password":
         raise HTTPException(403, ADMIN_PASSWORD_ONLY_MSG)
+    return user
+
+
+async def require_full_admin(request: Request) -> dict:
+    """Super amministratore o amministratore: prodotti, spedizioni, IVA, pagamenti. Il gestore no."""
+    user = await require_admin(request)
+    if staff_level(user) not in ("super", "admin"):
+        raise HTTPException(403, "Questa funzione è riservata agli amministratori.")
+    return user
+
+
+async def require_super(request: Request) -> dict:
+    """Solo il super amministratore: gestione utenti."""
+    user = await require_admin(request)
+    if staff_level(user) != "super":
+        raise HTTPException(403, "Solo il super amministratore può farlo.")
     return user
 
 
@@ -1142,7 +1173,7 @@ async def forgot_password(data: ForgotInput, request: Request):
     email = data.email.lower()
     await sec.rate_limit(db, request, "forgot_email", 3, 60, key=email, notify=_security_notify)
     user = await db.users.find_one({"email": email}, {"_id": 0})
-    if user and user.get("password_hash"):
+    if user:
         raw, hashed = sec.new_reset_token()
         await db.password_resets.delete_many({"user_id": user["id"]})
         await db.password_resets.insert_one({
@@ -1192,6 +1223,119 @@ async def reset_password(data: ResetInput, request: Request):
         await sec.security_event(db, "admin_password_reset", {"email": user["email"], "ip": sec.client_ip(request)},
                                  notify=_security_notify, title="La password dell'amministratore è stata cambiata",
                                  throttle_min=1, throttle_key=user["email"])
+    return {"ok": True}
+
+
+# --- Gestione utenti del pannello (solo super amministratore) --------------
+INVITE_HOURS = 48
+
+
+class StaffCreateInput(BaseModel):
+    email: EmailStr
+    name: str = Field(min_length=1, max_length=120)
+    level: str = Field(pattern="^(admin|manager)$")
+
+
+class StaffUpdateInput(BaseModel):
+    level: str = Field(pattern="^(admin|manager)$")
+
+
+def _staff_row(u: dict) -> dict:
+    return {"id": u["id"], "email": u["email"], "name": u.get("name", ""), "level": staff_level(u),
+            "level_label": LEVEL_LABEL.get(staff_level(u), ""), "totp_enabled": bool(u.get("totp_enabled")),
+            "has_password": bool(u.get("password_hash")), "last_login_at": u.get("last_login_at"),
+            "created_at": u.get("created_at")}
+
+
+async def _send_invite(user: dict, level: str, inviter: str):
+    raw, hashed = sec.new_reset_token()
+    await db.password_resets.delete_many({"user_id": user["id"]})
+    await db.password_resets.insert_one({
+        "user_id": user["id"], "token_hash": hashed,
+        "expires_at": now_utc() + timedelta(hours=INVITE_HOURS), "created_at": now_utc()})
+    link = f"{STORE_URL}/reset-password?token={raw}"
+    inner = (f'<h1 style="font-size:20px;color:#1C1917;margin:0 0 12px">Accesso al pannello di Ceramica Incontro</h1>'
+             f'<p style="font-size:14px;color:#44403C">{escape(inviter)} ti ha dato accesso come '
+             f'<strong>{escape(LEVEL_LABEL[level])}</strong>. Scegli la tua password (almeno 10 caratteri): '
+             f'il link vale {INVITE_HOURS} ore e si usa una sola volta.</p>'
+             f'<p><a href="{escape(link)}" style="background:#2E3192;color:#fff;text-decoration:none;'
+             f'padding:12px 24px;font-size:14px;display:inline-block">Scegli la password</a></p>'
+             f'<p style="font-size:13px;color:#44403C">Poi accedi da {escape(STORE_URL)}/login '
+             f'e, nel pannello, apri la scheda &laquo;Sicurezza&raquo; per attivare il codice a due fattori.</p>')
+    await _safe_send(user["email"], "Il tuo accesso al pannello — Ceramica Incontro", _brand_wrap(inner))
+
+
+@api_router.get("/admin/users")
+async def admin_users(admin: dict = Depends(require_super)):
+    rows = await db.users.find({"role": "admin"}, {"_id": 0}).to_list(200)
+    order = {"super": 0, "admin": 1, "manager": 2}
+    return sorted([_staff_row(u) for u in rows], key=lambda r: (order.get(r["level"], 9), r["email"]))
+
+
+@api_router.post("/admin/users")
+async def admin_create_user(data: StaffCreateInput, request: Request, admin: dict = Depends(require_super)):
+    email = data.email.lower()
+    user = await db.users.find_one({"email": email}, {"_id": 0})
+    if user and staff_level(user) == "super":
+        raise HTTPException(400, "Questo indirizzo è del super amministratore.")
+    if user is None:
+        user = {"id": str(uuid.uuid4()), "email": email, "name": data.name, "password_hash": "",
+                "role": "admin", "level": data.level, "picture": "", "auth_provider": "password",
+                "created_at": now_utc().isoformat()}
+        await db.users.insert_one(dict(user))
+    else:
+        await db.users.update_one({"id": user["id"]}, {"$set": {"role": "admin", "level": data.level,
+                                                               "name": user.get("name") or data.name}})
+        user["role"], user["level"] = "admin", data.level
+    await _send_invite(user, data.level, admin.get("name") or admin["email"])
+    await sec.security_event(db, "staff_added", {"email": email, "livello": data.level, "da": admin["email"]},
+                             notify=_security_notify, title="Aggiunto un utente al pannello",
+                             throttle_min=1, throttle_key=email)
+    return {"ok": True, "user": _staff_row(user)}
+
+
+@api_router.post("/admin/users/{user_id}/invite")
+async def admin_resend_invite(user_id: str, admin: dict = Depends(require_super)):
+    u = await db.users.find_one({"id": user_id, "role": "admin"}, {"_id": 0})
+    if not u:
+        raise HTTPException(404, "Utente non trovato")
+    if staff_level(u) == "super":
+        raise HTTPException(400, "Per il super amministratore usa «Password dimenticata».")
+    await _send_invite(u, staff_level(u), admin.get("name") or admin["email"])
+    return {"ok": True}
+
+
+@api_router.patch("/admin/users/{user_id}")
+async def admin_update_user(user_id: str, data: StaffUpdateInput, admin: dict = Depends(require_super)):
+    u = await db.users.find_one({"id": user_id, "role": "admin"}, {"_id": 0})
+    if not u:
+        raise HTTPException(404, "Utente non trovato")
+    if staff_level(u) == "super":
+        raise HTTPException(400, "Il super amministratore non si modifica.")
+    await db.users.update_one({"id": user_id}, {"$set": {"level": data.level}})
+    return {"ok": True}
+
+
+@api_router.delete("/admin/users/{user_id}")
+async def admin_remove_user(user_id: str, request: Request, admin: dict = Depends(require_super)):
+    u = await db.users.find_one({"id": user_id, "role": "admin"}, {"_id": 0})
+    if not u:
+        raise HTTPException(404, "Utente non trovato")
+    if staff_level(u) == "super":
+        raise HTTPException(400, "Il super amministratore non si rimuove.")
+    # Toglie l'accesso al pannello e invalida subito le sessioni aperte.
+    has_orders = await db.orders.count_documents({"user_id": user_id}) > 0
+    if has_orders:
+        await db.users.update_one({"id": user_id}, {
+            "$set": {"role": "customer", "password_hash": "", "password_changed_at": now_utc().isoformat()},
+            "$unset": {"level": "", "totp_secret": "", "totp_enabled": "", "totp_pending_secret": ""}})
+    else:
+        await db.users.delete_one({"id": user_id})
+    await db.user_sessions.delete_many({"user_id": user_id})
+    await db.password_resets.delete_many({"user_id": user_id})
+    await sec.security_event(db, "staff_removed", {"email": u["email"], "da": admin["email"]},
+                             notify=_security_notify, title="Rimosso un utente dal pannello",
+                             throttle_min=1, throttle_key=u["email"])
     return {"ok": True}
 
 
@@ -1344,7 +1488,7 @@ async def get_product(product_id: str):
 # Admin products
 # ---------------------------------------------------------------------------
 @api_router.post("/admin/products")
-async def create_product(data: ProductInput, admin: dict = Depends(require_admin)):
+async def create_product(data: ProductInput, admin: dict = Depends(require_full_admin)):
     p = data.model_dump()
     p["id"] = str(uuid.uuid4())
     p["created_at"] = now_utc().isoformat()
@@ -1354,7 +1498,7 @@ async def create_product(data: ProductInput, admin: dict = Depends(require_admin
 
 
 @api_router.put("/admin/products/{product_id}")
-async def update_product(product_id: str, data: ProductInput, admin: dict = Depends(require_admin)):
+async def update_product(product_id: str, data: ProductInput, admin: dict = Depends(require_full_admin)):
     upd = data.model_dump()
     if "featured" not in data.model_fields_set:
         upd.pop("featured")  # campo non più usato dal pannello: resta com'è
@@ -1365,7 +1509,7 @@ async def update_product(product_id: str, data: ProductInput, admin: dict = Depe
 
 
 @api_router.delete("/admin/products/{product_id}")
-async def delete_product(product_id: str, admin: dict = Depends(require_admin)):
+async def delete_product(product_id: str, admin: dict = Depends(require_full_admin)):
     await db.products.delete_one({"id": product_id})
     return {"ok": True}
 
@@ -1469,12 +1613,12 @@ async def shipping_quote(data: QuoteInput):
 # Admin: shipping weight brackets, rates, unloading service
 # ---------------------------------------------------------------------------
 @api_router.get("/admin/shipping/weight-brackets")
-async def admin_list_weight_brackets(admin: dict = Depends(require_admin)):
+async def admin_list_weight_brackets(admin: dict = Depends(require_full_admin)):
     return await db.shipping_weight_brackets.find({}, {"_id": 0}).sort("min_kg", 1).to_list(200)
 
 
 @api_router.post("/admin/shipping/weight-brackets")
-async def admin_create_weight_bracket(data: WeightBracketInput, admin: dict = Depends(require_admin)):
+async def admin_create_weight_bracket(data: WeightBracketInput, admin: dict = Depends(require_full_admin)):
     doc = data.model_dump()
     doc["id"] = str(uuid.uuid4())
     await db.shipping_weight_brackets.insert_one(doc)
@@ -1484,7 +1628,7 @@ async def admin_create_weight_bracket(data: WeightBracketInput, admin: dict = De
 
 @api_router.put("/admin/shipping/weight-brackets/{bracket_id}")
 async def admin_update_weight_bracket(bracket_id: str, data: WeightBracketInput,
-                                      admin: dict = Depends(require_admin)):
+                                      admin: dict = Depends(require_full_admin)):
     res = await db.shipping_weight_brackets.update_one({"id": bracket_id}, {"$set": data.model_dump()})
     if res.matched_count == 0:
         raise HTTPException(404, "Fascia di peso non trovata")
@@ -1492,19 +1636,19 @@ async def admin_update_weight_bracket(bracket_id: str, data: WeightBracketInput,
 
 
 @api_router.delete("/admin/shipping/weight-brackets/{bracket_id}")
-async def admin_delete_weight_bracket(bracket_id: str, admin: dict = Depends(require_admin)):
+async def admin_delete_weight_bracket(bracket_id: str, admin: dict = Depends(require_full_admin)):
     await db.shipping_weight_brackets.delete_one({"id": bracket_id})
     await db.shipping_rates.delete_many({"weight_bracket_id": bracket_id})
     return {"ok": True}
 
 
 @api_router.get("/admin/shipping/rates")
-async def admin_list_rates(admin: dict = Depends(require_admin)):
+async def admin_list_rates(admin: dict = Depends(require_full_admin)):
     return await db.shipping_rates.find({}, {"_id": 0}).to_list(5000)
 
 
 @api_router.post("/admin/shipping/rates")
-async def admin_upsert_rate(data: ShippingRateInput, admin: dict = Depends(require_admin)):
+async def admin_upsert_rate(data: ShippingRateInput, admin: dict = Depends(require_full_admin)):
     key = {"shipping_option_id": data.shipping_option_id, "region": data.region,
            "collection": data.collection, "weight_bracket_id": data.weight_bracket_id}
     existing = await db.shipping_rates.find_one(key, {"_id": 0})
@@ -1520,38 +1664,38 @@ async def admin_upsert_rate(data: ShippingRateInput, admin: dict = Depends(requi
 
 
 @api_router.delete("/admin/shipping/rates/{rate_id}")
-async def admin_delete_rate(rate_id: str, admin: dict = Depends(require_admin)):
+async def admin_delete_rate(rate_id: str, admin: dict = Depends(require_full_admin)):
     await db.shipping_rates.delete_one({"id": rate_id})
     return {"ok": True}
 
 
 @api_router.get("/admin/shipping/unloading-service")
-async def admin_get_unloading_service(admin: dict = Depends(require_admin)):
+async def admin_get_unloading_service(admin: dict = Depends(require_full_admin)):
     doc = await db.shipping_settings.find_one({"id": UNLOADING_SERVICE_SETTINGS_ID}, {"_id": 0})
     return doc or {"id": UNLOADING_SERVICE_SETTINGS_ID, "price": DEFAULT_UNLOADING_SERVICE_PRICE,
                    "label": "Consegna a piano strada"}
 
 
 @api_router.put("/admin/shipping/unloading-service")
-async def admin_set_unloading_service(data: UnloadingServiceInput, admin: dict = Depends(require_admin)):
+async def admin_set_unloading_service(data: UnloadingServiceInput, admin: dict = Depends(require_full_admin)):
     doc = {"id": UNLOADING_SERVICE_SETTINGS_ID, "price": data.price, "label": data.label}
     await db.shipping_settings.update_one({"id": UNLOADING_SERVICE_SETTINGS_ID}, {"$set": doc}, upsert=True)
     return doc
 
 
 @api_router.get("/admin/shipping/regions")
-async def admin_list_regions(admin: dict = Depends(require_admin)):
+async def admin_list_regions(admin: dict = Depends(require_full_admin)):
     return ITALIAN_REGIONS
 
 
 @api_router.get("/admin/vat")
-async def admin_get_vat(admin: dict = Depends(require_admin)):
+async def admin_get_vat(admin: dict = Depends(require_full_admin)):
     vat_rate_products, vat_rate_shipping = await get_vat_rates()
     return {"vat_rate_products": vat_rate_products, "vat_rate_shipping": vat_rate_shipping}
 
 
 @api_router.put("/admin/vat")
-async def admin_set_vat(data: VatSettingsInput, admin: dict = Depends(require_admin)):
+async def admin_set_vat(data: VatSettingsInput, admin: dict = Depends(require_full_admin)):
     doc = {"id": VAT_SETTINGS_ID, "vat_rate_products": data.vat_rate_products,
            "vat_rate_shipping": data.vat_rate_shipping}
     await db.settings.update_one({"id": VAT_SETTINGS_ID}, {"$set": doc}, upsert=True)
@@ -1559,12 +1703,12 @@ async def admin_set_vat(data: VatSettingsInput, admin: dict = Depends(require_ad
 
 
 @api_router.get("/admin/payment-settings")
-async def admin_get_payment_settings(admin: dict = Depends(require_admin)):
+async def admin_get_payment_settings(admin: dict = Depends(require_full_admin)):
     return await get_payment_settings()
 
 
 @api_router.put("/admin/payment-settings")
-async def admin_set_payment_settings(data: PaymentSettingsInput, admin: dict = Depends(require_admin)):
+async def admin_set_payment_settings(data: PaymentSettingsInput, admin: dict = Depends(require_full_admin)):
     doc = {"id": PAYMENT_SETTINGS_ID, **data.model_dump()}
     await db.settings.update_one({"id": PAYMENT_SETTINGS_ID}, {"$set": doc}, upsert=True)
     doc.pop("id", None)
@@ -2616,10 +2760,10 @@ async def seed_admin():
             logger.warning("Nessun account admin e ADMIN_PASSWORD assente: admin non creato.")
             return
         await db.users.insert_one({"id": str(uuid.uuid4()), "email": admin_email, "name": "Ceramica Incontro",
-                                   "password_hash": hash_password(admin_password), "role": "admin",
+                                   "password_hash": hash_password(admin_password), "role": "admin", "level": "super",
                                    "picture": "", "auth_provider": "password", "created_at": now_utc().isoformat()})
     else:
-        updates = {"role": "admin"}
+        updates = {"role": "admin", "level": "super"}
         if not existing.get("password_hash") and admin_password:
             updates["password_hash"] = hash_password(admin_password)
         await db.users.update_one({"email": admin_email}, {"$set": updates})
