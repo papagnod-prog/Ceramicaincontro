@@ -1311,7 +1311,7 @@ async def admin_update_user(user_id: str, data: StaffUpdateInput, admin: dict = 
     if not u:
         raise HTTPException(404, "Utente non trovato")
     if staff_level(u) == "super":
-        raise HTTPException(400, "Il super amministratore non si modifica.")
+        raise HTTPException(400, "Un super amministratore non si modifica: se serve, rimuovilo.")
     await db.users.update_one({"id": user_id}, {"$set": {"level": data.level}})
     return {"ok": True}
 
@@ -1321,8 +1321,8 @@ async def admin_remove_user(user_id: str, request: Request, admin: dict = Depend
     u = await db.users.find_one({"id": user_id, "role": "admin"}, {"_id": 0})
     if not u:
         raise HTTPException(404, "Utente non trovato")
-    if staff_level(u) == "super":
-        raise HTTPException(400, "Il super amministratore non si rimuove.")
+    if user_id == admin["id"]:
+        raise HTTPException(400, "Non puoi rimuovere il tuo stesso accesso.")
     # Toglie l'accesso al pannello e invalida subito le sessioni aperte.
     has_orders = await db.orders.count_documents({"user_id": user_id}) > 0
     if has_orders:

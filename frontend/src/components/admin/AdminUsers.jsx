@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api, { formatApiErrorDetail } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
 const LEVELS = [
@@ -10,6 +11,7 @@ const fmt = (d) => (d ? new Date(d).toLocaleString("it-IT", { dateStyle: "short"
 
 // Super amministratore: crea, cambia livello, rimuove gli utenti del pannello.
 export default function AdminUsers() {
+  const { user: me } = useAuth();
   const [rows, setRows] = useState(null);
   const [form, setForm] = useState({ name: "", email: "", level: "manager" });
   const [busy, setBusy] = useState(false);
@@ -73,7 +75,7 @@ export default function AdminUsers() {
                 <tr key={u.id} className="border-b border-[#F4F4F4] align-top" data-testid="user-row">
                   <td className="py-3 pr-4"><div className="font-medium">{u.name || "—"}</div><div className="text-[#777777]">{u.email}</div></td>
                   <td className="pr-4">
-                    {u.level === "super" ? "Super amministratore" : (
+                    {u.level === "super" ? "Super amministratore" + (u.id === me?.id ? " (tu)" : "") : (
                       <select aria-label={`Livello di ${u.email}`} value={u.level} disabled={busy}
                         onChange={(e) => run(() => api.patch(`/admin/users/${u.id}`, { level: e.target.value }), "Livello aggiornato")}
                         className="bg-white border border-[#E4E4E4] px-2 py-1.5 text-sm">
@@ -86,8 +88,8 @@ export default function AdminUsers() {
                   </td>
                   <td className="pr-4 text-xs">{fmt(u.last_login_at)}</td>
                   <td className="text-right whitespace-nowrap">
-                    {u.level !== "super" && (<>
-                      {!u.has_password && <button disabled={busy} onClick={() => run(() => api.post(`/admin/users/${u.id}/invite`), "Invito rinviato")} className="text-[#2E3192] text-xs mr-3 hover:underline">Rinvia invito</button>}
+                    {u.id !== me?.id && (<>
+                      {!u.has_password && u.level !== "super" && <button disabled={busy} onClick={() => run(() => api.post(`/admin/users/${u.id}/invite`), "Invito rinviato")} className="text-[#2E3192] text-xs mr-3 hover:underline">Rinvia invito</button>}
                       <button disabled={busy} onClick={() => remove(u)} className="text-[#B91C1C] text-xs hover:underline">Rimuovi</button>
                     </>)}
                   </td>

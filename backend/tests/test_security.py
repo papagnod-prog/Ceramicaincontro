@@ -146,7 +146,11 @@ async def test_staff_levels(c):
     assert (await c.delete(f"/api/admin/users/{uid}", headers=sup)).status_code == 200
     assert (await c.get("/api/admin/orders", headers=mgr)).status_code == 401
     sid = next(r["id"] for r in rows if r["level"] == "super")
-    assert (await c.delete(f"/api/admin/users/{sid}", headers=sup)).status_code == 400
+    assert (await c.delete(f"/api/admin/users/{sid}", headers=sup)).status_code == 400  # non te stesso
+    # un secondo super (es. indirizzo finto rimasto dal seed) si può rimuovere
+    await server.db.users.insert_one({"id": "fake1", "email": "finto@t.it", "name": "F", "role": "admin", "level": "super",
+                                      "password_hash": "x", "created_at": "2026-01-01"})
+    assert (await c.delete("/api/admin/users/fake1", headers=sup)).status_code == 200
 
 async def test_old_admin_becomes_plain_admin(c, monkeypatch):
     # vecchio admin con email finta (senza livello) + nuovo ADMIN_EMAIL reale
